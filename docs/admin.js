@@ -1,0 +1,135 @@
+(() => {
+  const cfg = window.KARTMANDOO_CONFIG;
+  const TOKEN_KEY = "kartmandoo.admin";
+  const $ = (id) => document.getElementById(id);
+  const won = (n) => `${Number(n).toLocaleString("ko-KR")}원`;
+  const time = (iso) => new Date(iso).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+  // 사용자 입력이 섞인 값은 반드시 textContent로 넣는다(HTML 삽입 방지).
+  function el(tag, text, cls) {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function row(cells) {
+    const tr = document.createElement("tr");
+    for (const c of cells) {
+      const td = document.createElement("td");
+      if (c instanceof Node) td.appendChild(c);
+      else td.textContent = c ?? "";
+      tr.appendChild(td);
+    }
+    return tr;
+  }
+
+  async function api(body) {
+    const res = await fetch(`${cfg.functionsUrl}/admin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-admin-token": sessionStorage.getItem(TOKEN_KEY) || "" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) throw new Error("토큰이 맞지 않는다.");
+    if (!res.ok) throw new Error(data.error || `요청 실패 (${res.status})`);
+    return data;
+  }
+
+  async function load() {
+    const { donations, deposits, failed_notifications } = await api({ action: "overview" });
+    const confirmed = donations.filter((d) => d.status === "confirmed");
+    const pending = donations.filter((d) => d.status === "pending");
+    const unmatched = deposits.filter((d) => !d.donation_id);
+
+    $("s-total").textContent = won(confirmed.reduce((s, d) => s + d.amount, 0));
+    $("s-count").textContent = `${confirmed.length}건`;
+    $("s-pending").textContent = `${pending.length}건`;
+    $("s-unmatched").textContent = `${unmatched.length}건`;
+
+    $("unmatched").replaceChildren(...unmatched.map((dep) => {
+      const box = el("div", null, "inline");
+      const sel = document.createElement("select");
+      const placeholder = el("option", "선택");
+      placeholder.value = "";
+      sel.appendChild(placeholder);
+      // 같은 금액 신청을 위에 보여 준다.
+      const sorted = [...pending].sort((a, b) => (b.amount === dep.amount) - (a.amount === dep.amount));
+      for (const d of sorted) {
+        const o = el("option", `${d.donor_name} · ${won(d.amount)} · ${time(d.created_at)}`);
+        o.value = d.id;
+        sel.appendChild(o);
+      }
+      const btn = el("button", "연결", "small");
+      btn.onclick = () => act({ action: "match", deposit_id: dep.id, donation_id: sel.value }, sel.value);
+      box.append(sel, btn);
+      return row([time(dep.received_at), dep.depositor_name ?? "(못 읽음)", won(dep.amount), dep.raw_text, box]);
+    }));
+
+    const depositOf = new Map(deposits.filter((d) => d.donation_id).map((d) => [d.donation_id, d]));
+    $("donations").replaceChildren(...donations.map((d) => {
+      const tag = d.status === "confirmed" ? el("span", "확인", "tag ok") : el("span", "대기", "tag wait");
+      let action = "";
+      const dep = depositOf.get(d.id);
+      if (dep) {
+        action = el("button", "연결 해제", "small");
+        action.onclick = () => confirm(`${d.donor_name} ${won(d.amount)}의 입금 연결을 해제할까?`) && act({ action: "release", deposit_id: dep.id }, true);
+      }
+      return row([time(d.created_at), d.donor_name, won(d.amount), tag, action]);
+    }));
+
+    $("failed").replaceChildren(...failed_notifications.map((n) => row([time(n.received_at), n.title, n.body])));
+    $("updated").textContent = `${new Date().toLocaleTimeString("ko-KR")} 기준`;
+  }
+
+  async function act(body, ok = true) {
+    if (!ok) return;
+    try {
+      const r = await api(body);
+      if (r.ok === false) alert("처리하지 못했다. 이미 다른 신청과 연결됐을 수 있다.");
+      await load();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  async function enter() {
+    try {
+      await load();
+      $("login").hidden = true;
+      $("panel").hidden = false;
+    } catch (e) {
+      $("login-error").textContent = e.message;
+      sessionStorage.removeItem(TOKEN_KEY);
+    }
+  }
+
+  $("login-btn").onclick = () => { sessionStorage.setItem(TOKEN_KEY, $("token").value.trim()); enter(); };
+  $("token").addEventListener("keydown", (e) => e.key === "Enter" && $("login-btn").click());
+  $("logout").onclick = () => { sessionStorage.removeItem(TOKEN_KEY); location.reload(); };
+  $("refresh").onclick = () => load().catch((e) => alert(e.message));
+
+  $("add-btn").onclick = async () => {
+    const amount = Number($("add-amount").value.replace(/[^0-9]/g, ""));
+    try {
+      const r = await api({ action: "add_deposit", name: $("add-name").value, amount });
+      $("add-msg").textContent = r.matched_donation ? "추가했고 신청과 자동으로 연결됐다." : "추가했다. 연결 안 된 입금 목록에서 직접 연결한다.";
+      $("add-name").value = $("add-amount").value = "";
+      await load();
+    } catch (e) {
+      $("add-msg").textContent = e.message;
+    }
+  };
+
+  $("p-btn").onclick = async () => {
+    try {
+      const r = await api({ action: "parse", title: $("p-title").value, text: $("p-text").value });
+      $("p-out").hidden = false;
+      $("p-out").textContent = r.parsed ? `금액: ${won(r.parsed.amount)}\n입금자명: ${r.parsed.name ?? "(못 읽음)"}` : "입금 알림으로 인식하지 못했다.";
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+
+  if (sessionStorage.getItem(TOKEN_KEY)) enter();
+  setInterval(() => !$("panel").hidden && load().catch(() => {}), 30000);
+})();

@@ -1,0 +1,11 @@
+project_id = "kartmandoo"
+
+# 후원자 페이지와 태블릿은 Supabase 로그인 없이 호출한다. 대신 각 함수가 자체 토큰으로 검사한다.
+[functions.donation]
+verify_jwt = false
+
+[functions.ingest]
+verify_jwt = false
+
+[functions.admin]
+verify_jwt = false

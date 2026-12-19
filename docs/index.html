@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>모금</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p class="sub" id="description"></p>
+
+  <!-- 1단계: 이름과 금액 -->
+  <section id="step-form" class="card">
+    <h2>얼마를 보내실 건가요?</h2>
+    <form id="form" novalidate>
+      <label for="name">입금자명 (송금할 때 표시될 이름)</label>
+      <input id="name" maxlength="20" autocomplete="name" placeholder="홍길동" required>
+
+      <label for="amount">금액 (원)</label>
+      <input id="amount" inputmode="numeric" placeholder="10,000" required>
+      <div class="presets" id="presets"></div>
+
+      <div class="error" id="form-error"></div>
+      <button class="primary" type="submit" id="form-submit">다음</button>
+    </form>
+  </section>
+
+  <!-- 2단계: 계좌 안내 -->
+  <section id="step-transfer" class="card" hidden>
+    <h2>아래 계좌로 송금해 주세요</h2>
+    <div class="row"><span class="k">은행</span><span class="v" id="bank"></span></div>
+    <div class="row"><span class="k">계좌번호</span><span class="v"><span id="account"></span><button class="copy" data-copy="account">복사</button></span></div>
+    <div class="row"><span class="k">예금주</span><span class="v" id="holder"></span></div>
+    <div class="row"><span class="k">금액</span><span class="v"><span id="t-amount"></span><button class="copy" data-copy="amount">복사</button></span></div>
+    <div class="row"><span class="k">입금자명</span><span class="v" id="t-name"></span></div>
+    <div class="notice">
+      금액과 입금자명이 위와 정확히 같아야 자동으로 확인됩니다. 다른 사람 명의 계좌로 보내면 입금자명을 위 이름으로 바꿔 주세요.
+    </div>
+    <div class="error" id="transfer-error"></div>
+    <button class="primary" id="done">송금 완료</button>
+    <button class="ghost" id="restart">처음부터 다시 입력</button>
+  </section>
+
+  <!-- 3단계: 확인 중 -->
+  <section id="step-checking" class="card center" hidden>
+    <div class="spinner"></div>
+    <h2>입금을 확인하고 있어요</h2>
+    <p class="sub" id="checking-msg">은행 알림이 도착하는 데 몇 초에서 1분 정도 걸릴 수 있어요.</p>
+    <div id="checking-timeout" hidden>
+      <div class="notice">
+        아직 입금이 확인되지 않았어요. 송금을 마쳤다면 잠시 뒤 다시 확인해 주세요.
+        금액이나 입금자명이 달랐다면 관리자가 직접 확인한 뒤 처리합니다.
+      </div>
+      <button class="primary" id="recheck">다시 확인</button>
+      <button class="ghost" id="back-to-transfer">계좌 정보 다시 보기</button>
+    </div>
+  </section>
+
+  <!-- 4단계: 완료 -->
+  <section id="step-done" class="card center" hidden>
+    <p class="big-check">✓</p>
+    <h2>입금이 확인됐어요</h2>
+    <p class="sub"><span id="d-name"></span>님, <span id="d-amount"></span>원을 보내 주셔서 고맙습니다.</p>
+    <button class="ghost" id="new-donation">새로 후원하기</button>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

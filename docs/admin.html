@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>모금 관리자</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin">
+<main>
+  <h1>모금 관리자</h1>
+
+  <section id="login" class="card">
+    <label for="token">관리자 토큰</label>
+    <div class="inline">
+      <input id="token" type="password" autocomplete="off">
+      <button class="small" id="login-btn">들어가기</button>
+    </div>
+    <div class="error" id="login-error"></div>
+  </section>
+
+  <div id="panel" hidden>
+    <div class="inline" style="margin: 16px 0">
+      <button class="small" id="refresh">새로고침</button>
+      <button class="small" id="logout">나가기</button>
+      <span class="sub" id="updated"></span>
+    </div>
+
+    <div class="stats">
+      <div class="card"><div class="sub">확인된 금액</div><div class="num" id="s-total"></div></div>
+      <div class="card"><div class="sub">확인된 건수</div><div class="num" id="s-count"></div></div>
+      <div class="card"><div class="sub">대기 중 신청</div><div class="num" id="s-pending"></div></div>
+      <div class="card"><div class="sub">연결 안 된 입금</div><div class="num" id="s-unmatched"></div></div>
+    </div>
+
+    <section class="card">
+      <h2>연결 안 된 입금</h2>
+      <p class="sub">이름이나 금액이 신청과 달라 자동으로 연결되지 않은 입금이다. 맞는 신청을 골라 연결한다.</p>
+      <table><thead><tr><th>시각</th><th>입금자명</th><th>금액</th><th>원문</th><th>연결할 신청</th></tr></thead><tbody id="unmatched"></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>신청 목록</h2>
+      <table><thead><tr><th>신청 시각</th><th>입금자명</th><th>금액</th><th>상태</th><th></th></tr></thead><tbody id="donations"></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>입금 직접 추가</h2>
+      <p class="sub">태블릿이 꺼져 있어 알림을 놓친 입금을 토스뱅크 거래내역을 보고 직접 넣는다.</p>
+      <div class="inline">
+        <input id="add-name" placeholder="입금자명">
+        <input id="add-amount" placeholder="금액" inputmode="numeric">
+        <button class="small" id="add-btn">추가</button>
+      </div>
+      <div class="error" id="add-msg"></div>
+    </section>
+
+    <section class="card">
+      <h2>해석하지 못한 알림</h2>
+      <p class="sub">입금 알림으로 인식하지 못한 알림이다. 여기에 입금 알림이 보이면 파싱 규칙을 고쳐야 한다.</p>
+      <table><thead><tr><th>시각</th><th>제목</th><th>내용</th></tr></thead><tbody id="failed"></tbody></table>
+    </section>
+
+    <section class="card">
+      <h2>알림 문구 테스트</h2>
+      <p class="sub">실제 알림 문구를 붙여 넣고 입금자명과 금액이 제대로 뽑히는지 본다. 저장되지 않는다.</p>
+      <label>제목</label><input id="p-title">
+      <label>내용</label><textarea id="p-text"></textarea>
+      <button class="small" id="p-btn" style="margin-top:8px">해석해 보기</button>
+      <pre id="p-out" hidden></pre>
+    </section>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
