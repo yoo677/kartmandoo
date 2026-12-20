@@ -213,20 +213,23 @@
   }
 
   /* ---------- 응원 게시판 ---------- */
-  const PAGE = 8;
-  let shown = PAGE, firstP = true, prevP = new Set(), cacheP = [];
+  // 글이 많아지면 페이지가 길어지지 않고 목록 안에서 스크롤된다(높이는 index.html의 #postList).
+  let firstP = true, prevP = new Set(), lastSig = "";
   function renderPosts(list) {
-    cacheP = list;
     $("postCount").textContent = list.length;
-    const view = list.slice(0, shown);
-    $("postList").innerHTML = view.length ? view.map((d) => {
+    // 8초마다 다시 불러오므로, 바뀐 것이 없으면 그대로 둔다. 다시 그리면 읽던 위치가 흔들린다.
+    const sig = list.map((d) => d.id).join(",") + "|" + Math.floor(Date.now() / 60000);
+    if (sig === lastSig) return;
+    lastSig = sig;
+    const box = $("postList"), top = box.scrollTop;
+    box.innerHTML = list.length ? list.map((d) => {
       const name = d.name?.trim() || "익명";
       return `<div class="post ${!firstP && !prevP.has(d.id) ? "new" : ""}"><div class="post-head"><b>${esc(name)}</b><span>${ago(Date.parse(d.at))}</span></div><p>${esc(d.text)}</p></div>`;
     }).join("") : '<div class="posts-empty">첫 응원 글을 남겨 주세요</div>';
-    $("moreWrap").hidden = list.length <= shown;
+    // 새 글이 올라왔을 때 맨 위를 보고 있었으면 그대로 맨 위, 아래를 읽고 있었으면 그 위치를 지킨다.
+    box.scrollTop = top;
     prevP = new Set(list.map((d) => d.id)); firstP = false;
   }
-  $("moreBtn").addEventListener("click", () => { shown += PAGE; renderPosts(cacheP); });
   $("pText").addEventListener("input", (e) => { $("pCount").textContent = `${e.target.value.length} / 150`; });
   $("postForm").addEventListener("submit", async (e) => {
     e.preventDefault();
