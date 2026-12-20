@@ -8,7 +8,7 @@ window.KARTMANDOO_CONFIG = {
   bank: "토스뱅크",
   accountNumber: "1908-4180-0631", // 예: "1000-0000-0000". 비워 두면 '계좌번호 곧 공개'로 표시되고 신청을 받지 않는다.
   accountHolder: "토스유현준", // 송금 화면에 실제로 뜨는 받는 사람 이름과 같게 적는다.
-  contact: "26058@sshs.hs.kr (유현준)",
+  contact: "26075@sshs.hs.kr (유현준)",
 
   minAmount: 1000,
   maxAmount: 1000000,
@@ -34,7 +34,7 @@ window.KARTMANDOO_CONFIG = {
     ["시승 장소", "학교 운동장"],
     ["완성 예정", "12월 28일"],
     ["시승 일정", "내년 학기 초로 미뤄질 수 있어요"],
-    ["문의", "Teams 26058@sshs.hs.kr"],
+    ["문의", "Teams 26075@sshs.hs.kr"],
   ],
 
   // 후원 축하 이펙트 등급(원). t2 이상 꽃가루, t3 이상 화면이 어두워지며 불꽃놀이,

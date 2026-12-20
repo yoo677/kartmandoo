@@ -64,7 +64,7 @@ a{color:inherit}
 <body>
 
 <style>
-.nav{position:fixed;inset:0 0 auto;height:var(--nav-h);z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(14.6px);-webkit-backdrop-filter:blur(14.6px);box-shadow:0 1px 0 rgba(17,20,24,.05)}
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(14.6px);-webkit-backdrop-filter:blur(14.6px);box-shadow:0 1px 0 rgba(17,20,24,.05)}
 .nav .col{height:100%;display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.03em;text-decoration:none}
 .logo i{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;position:relative}
@@ -174,8 +174,8 @@ tr.r1 td.am{color:var(--blue2)}
 tr.hit td{animation:hit 1.6s var(--ease)}
 @keyframes hit{0%,30%{background:rgba(178,232,95,.45)}100%{background:transparent}}
 .photo{grid-area:photo;position:relative;margin:0;border-radius:28px;overflow:hidden;min-height:540px;background:var(--soft);box-shadow:var(--shadow)}
-.photo picture{position:absolute;inset:0}
-.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo picture{display:block;position:absolute;top:0;right:0;bottom:0;left:0}
+.photo img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
 .photo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;z-index:1;background:linear-gradient(180deg,transparent,rgba(17,20,24,.74))}
 .photo-tag{position:absolute;z-index:2;left:18px;top:18px;display:flex;gap:6px;flex-wrap:wrap}
 .photo-tag .chip{background:rgba(255,255,255,.88);box-shadow:var(--ring)}
@@ -196,11 +196,11 @@ tr.hit td{animation:hit 1.6s var(--ease)}
 .rw.big .rw-time{color:var(--lime)}
 @media (max-width:1080px){
   .board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"photo photo" "rank reward"}
-  .photo{min-height:0;aspect-ratio:16/10}
+  .photo{min-height:0;height:0;padding-top:62.5%}
 }
 @media (max-width:720px){
   .board{grid-template-columns:minmax(0,1fr);grid-template-areas:"photo" "rank" "reward";gap:14px}
-  .photo{aspect-ratio:4/5;border-radius:24px}
+  .photo{padding-top:125%;border-radius:24px}
   .panel{border-radius:22px}
   .xl col.no{width:52px}
   .rw-group,.panel-head{padding-left:18px;padding-right:18px}
@@ -425,7 +425,7 @@ textarea.field{resize:vertical;min-height:110px;line-height:1.5}
       </div>
       <div class="card blue fade">
         <h3 class="h3">안내</h3>
-        <ul class="info" id="infoList"><li><span>동아리</span><span>LTE-SM (기계공학)</span></li><li><span>팀장</span><span>유현준</span></li><li><span>목표 금액</span><span>300,000원</span></li><li><span>시승 장소</span><span>학교 운동장</span></li><li><span>완성 예정</span><span>12월 28일</span></li><li><span>시승 일정</span><span>내년 학기 초로 미뤄질 수 있어요</span></li><li><span>문의</span><span>Teams 26058@sshs.hs.kr</span></li></ul>
+        <ul class="info" id="infoList"><li><span>동아리</span><span>LTE-SM (기계공학)</span></li><li><span>팀장</span><span>유현준</span></li><li><span>목표 금액</span><span>300,000원</span></li><li><span>시승 장소</span><span>학교 운동장</span></li><li><span>완성 예정</span><span>12월 28일</span></li><li><span>시승 일정</span><span>내년 학기 초로 미뤄질 수 있어요</span></li><li><span>문의</span><span>Teams 26075@sshs.hs.kr</span></li></ul>
       </div>
     </div>
   </div>
@@ -471,7 +471,7 @@ html.fx-lock,html.fx-lock body{overflow:hidden}
   <div class="col">
     <div>
       <div class="big">끝까지 달려 볼게요.</div>
-      <p>LTE-SM 카트만두 · 문의 Teams <span id="contact">26058@sshs.hs.kr (유현준)</span></p>
+      <p>LTE-SM 카트만두 · 문의 Teams <span id="contact">26075@sshs.hs.kr (유현준)</span></p>
     </div>
     <a class="btn dark" href="#how">후원하기</a>
   </div>
