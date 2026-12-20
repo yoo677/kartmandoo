@@ -443,6 +443,28 @@ textarea.field{resize:vertical;min-height:110px;line-height:1.5}
 .confetti{position:fixed;top:-12px;width:8px;height:14px;border-radius:2px;z-index:80;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(106vh) rotate(720deg)}}
 @media (max-width:720px){.foot{padding:100px 0 40px}}
+/* 후원 축하 이펙트 (celebrate.js) */
+.fx-root{position:fixed;inset:0;z-index:90;pointer-events:none}
+.fx-root.locked{pointer-events:auto;cursor:wait}
+html.fx-lock,html.fx-lock body{overflow:hidden}
+.fx-dim{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 55%,#0d1a2b 0%,#05080d 70%);opacity:0;transition:opacity .45s ease}
+.fx-canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.fx-flash{position:absolute;inset:0;background:#fff;opacity:0}
+.fx-flash.go{animation:fxflash .35s steps(4) forwards}
+@keyframes fxflash{0%{opacity:1}50%{opacity:.85}100%{opacity:0}}
+.fx-banner{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.6);opacity:0;text-align:center;color:#fff;white-space:nowrap;pointer-events:none;
+  text-shadow:0 2px 0 #0072a8,0 4px 0 #04263d,0 0 24px rgba(0,169,231,.65)}
+.fx-banner.show{animation:fxin 3.6s var(--ease) forwards}
+.fx-banner .fx-kicker{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.18em;color:#0b0e12;background:var(--lime);padding:5px 12px;border-radius:4px;text-shadow:none;margin-bottom:10px;box-shadow:0 3px 0 #6fa52c}
+.fx-banner .fx-name{font-size:clamp(22px,4.4vw,40px);font-weight:800;letter-spacing:-.02em}
+.fx-banner .fx-amount{font-size:clamp(36px,8vw,76px);font-weight:900;letter-spacing:-.03em;color:#ffd45c;text-shadow:0 3px 0 #9a5200,0 6px 0 #3a1a02,0 0 30px rgba(255,212,92,.7)}
+.fx-banner.big{top:30%}
+.fx-banner.big .fx-amount{font-size:clamp(48px,12vw,120px)}
+@keyframes fxin{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}10%{opacity:1;transform:translate(-50%,-50%) scale(.94)}16%{transform:translate(-50%,-50%) scale(1.02)}22%,86%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-56%) scale(1)}}
+.fx-root.shake .fx-canvas{animation:fxshake .45s steps(9)}
+.fx-root.shake-big .fx-canvas{animation:fxshake 1s steps(18)}
+@keyframes fxshake{0%,100%{transform:none}10%{transform:translate(-6px,3px)}20%{transform:translate(5px,-4px)}30%{transform:translate(-4px,-2px)}40%{transform:translate(4px,3px)}50%{transform:translate(-3px,1px)}60%{transform:translate(2px,-2px)}70%{transform:translate(-2px,1px)}80%{transform:translate(1px,0)}}
+@media (prefers-reduced-motion:reduce){.fx-banner.show{animation:fxcalm 3s linear forwards}@keyframes fxcalm{0%,100%{opacity:0}10%,85%{opacity:1;transform:translate(-50%,-50%)}}}
 </style>
 <footer class="foot">
   <div class="col">
@@ -457,5 +479,6 @@ textarea.field{resize:vertical;min-height:110px;line-height:1.5}
 
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script type="module" src="celebrate.js"></script>
 </body>
 </html>

@@ -9,6 +9,8 @@
   const tierOf = (amt) => tiersDesc.find((t) => amt >= t.amount);
   // 미리보기 모드에서는 계좌번호가 비어 있어도 흐름을 볼 수 있게 예시 번호를 쓴다.
   const account = cfg.accountNumber || (DEMO ? "1000-0000-0000 (예시)" : "");
+  // 축하 이펙트(celebrate.js, 모듈이라 이 파일보다 늦게 뜬다). 아직 안 떴으면 줄 세워 두면 뜰 때 튼다.
+  const celebrate = (ev) => (window.KartFx ? window.KartFx.celebrate(ev) : (window.__kartFxQueue = window.__kartFxQueue || []).push(ev));
 
   /* ---------- 서버 호출 ---------- */
   async function realApi(body) {
@@ -136,6 +138,7 @@
       try {
         const { status } = await api({ action: "check", id: current.id });
         if (status === "confirmed") {
+          celebrate({ id: current.id, name: current.donor_name, amount: current.amount, mine: true });
           $("doneName").textContent = current.donor_name;
           $("doneAmt").textContent = won(current.amount);
           current = null; save(); // 완료된 신청은 새로고침해도 다시 띄우지 않는다
@@ -204,6 +207,8 @@
         : `<tr class="empty"><td><span class="rk">${i + 1}</span></td><td class="nm">-</td><td></td></tr>`;
     }
     $("rankBody").innerHTML = rows;
+    // 다른 사람의 후원도 이 화면에서 터뜨린다. 오래된 것부터. 내 후원은 이미 터뜨렸으면 celebrate가 건너뛴다.
+    for (const d of [...fresh].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) celebrate({ id: d.id, name: d.name, amount: d.amount });
     if (fresh.length) {
       const d = fresh[0];
       toast(`${d.name == null ? "익명의 후원자" : d.name}님이 ${won(d.amount)} 후원했어요`);
