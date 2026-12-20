@@ -111,7 +111,8 @@ kartmandoo/
 │   ├── config.toml
 │   ├── migrations/
 │   │   ├── 20261219000000_init.sql  ← donations, deposits, raw_notifications, RPC 2개
-│   │   └── 20261220000000_site.sql  ← 익명, 송금 완료 시각, messages 테이블
+│   │   ├── 20261220000000_site.sql  ← 익명, 송금 완료 시각, messages 테이블
+│   │   └── 20261220010000_grants.sql ← service_role 권한 명시, anon 권한 회수
 │   └── functions/
 │       ├── _shared/
 │       │   ├── match.ts      ← 순수 연결 규칙 (외부 의존성 없음, Node 테스트 가능)
@@ -198,7 +199,7 @@ name(12자 이하, 비면 익명), body(1~150자), created_at, ip_hash.
 - 신청 위젯 4단계: form → transfer → checking → done. localStorage(`kartmandoo.donation`)로 새로고침 시 이어서 보여 준다.
 - checking은 3초 간격으로 `check`를 부르고 기본 120초 뒤 멈춘다. 그 뒤에는 다시 확인 버튼을 보여 준다.
 - 순위표는 이름으로 합산한다. **동명이인은 한 사람으로 합쳐진다.** 익명 후원은 건마다 따로 센다.
-- **미리보기 모드:** `functionsUrl`이 자리표시자면 서버 없이 돈다. 송금 완료를 누르면 몇 초 뒤 확인된 것처럼 넘어간다. 데이터는 탭 메모리에만 있다.
+- **미리보기 모드:** `functionsUrl`이 비어 있으면 서버 없이 돈다. 송금 완료를 누르면 몇 초 뒤 확인된 것처럼 넘어간다. 데이터는 탭 메모리에만 있다.
 - `accountNumber`가 비어 있으면 신청 버튼이 꺼진다(미리보기 모드에서는 예시 번호를 쓴다).
 - 서버에서 온 값은 `esc()`로 이스케이프해서 넣는다.
 
@@ -230,9 +231,12 @@ name(12자 이하, 비면 익명), body(1~150자), created_at, ip_hash.
   - 잘못된 토큰 401, 빈 이름과 범위 밖 금액 400
   - Playwright로 신청부터 완료까지 통과, 새로고침 이어하기, 순위표와 토스트 갱신, 게시판 HTML 이스케이프, 관리자 화면, 모바일 미리보기 모드
 
+- [x] **Supabase 배포 (2026-12-20).** 프로젝트 ref `bmpnhlnrxnblgmuevplv`, 서울 리전. 테이블, secrets(`INGEST_TOKEN`, `ADMIN_TOKEN`), 함수 세 개를 올렸고 `docs/config.js`에 주소와 계좌번호를 넣었다. 실제 서버에서 신청, 알림 전송, 확인, feed, 응원 글, 관리자 조회와 연결 해제를 호출해 확인한 뒤 시험 데이터를 지웠다
+  - 배포는 Supabase 관리 API로 했다. 샌드박스에서 Postgres 포트에 직접 붙을 수 없어서 `db push` 대신 SQL 실행 API로 마이그레이션을 넣고 `supabase_migrations.schema_migrations`에 버전을 직접 기록했다
+  - **새 Supabase 프로젝트는 테이블을 만들어도 `service_role`에 읽기와 쓰기 권한을 자동으로 주지 않는다.** 로컬에서는 자동으로 주어져서 드러나지 않았고, 실제 서버에서 모든 DB 호출이 서버 오류로 실패했다. `20261220010000_grants.sql`에서 권한을 명시했다. 테이블이나 RPC를 추가하면 grant도 같이 써야 한다
+
 ### 아직 안 됨 / 사용자가 직접 해야 함
-- [ ] `docs/config.js`에 `functionsUrl` 입력. 순위별 보상도 비어 있다. 계좌번호는 넣었다
-- [ ] Supabase 프로젝트 생성, `db push`, secrets 설정, 함수 배포
+- [ ] 순위별 보상(`docs/config.js`의 `rankRewards`)이 비어 있다
 - [ ] GitHub Pages 설정 (비공개 저장소면 GitHub Pro 필요) 또는 Netlify, Cloudflare Pages
 - [ ] 태블릿에 토스 로그인, MacroDroid 매크로 설정, 실제 1,000원으로 전체 흐름 확인
 - [ ] 동아리원 실명과 팀장 Teams 주소가 페이지에 공개된다. 본인들 동의 확인

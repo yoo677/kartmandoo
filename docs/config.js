@@ -1,7 +1,7 @@
 // 배포 전에 이 파일만 고치면 된다. (여기 적는 값은 모두 공개되어도 되는 값이다.)
 window.KARTMANDOO_CONFIG = {
-  // Supabase 프로젝트의 Edge Functions 주소. 자리표시자 그대로 두면 미리보기 모드로 열린다.
-  functionsUrl: "https://YOUR-PROJECT-REF.supabase.co/functions/v1",
+  // Supabase 프로젝트의 Edge Functions 주소. 비워 두면 미리보기 모드로 열린다.
+  functionsUrl: "https://bmpnhlnrxnblgmuevplv.supabase.co/functions/v1",
 
   goal: 300000,
 

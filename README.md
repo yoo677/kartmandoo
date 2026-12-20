@@ -73,7 +73,7 @@ npx supabase functions deploy donation ingest admin --no-verify-jwt
 ### 2. 웹페이지
 
 1. `docs/config.js`에서 `functionsUrl`을 `https://<프로젝트 ref>.supabase.co/functions/v1`로 바꾸고 `accountNumber`를 채운다. 순위별 보상(`rankRewards`)도 여기서 채운다. 금액 범위는 서버 설정과 같게 둔다.
-   - `functionsUrl`을 자리표시자 그대로 두면 **미리보기 모드**로 열린다. 서버 없이 화면 흐름만 볼 수 있고 데이터는 저장되지 않는다.
+   - `functionsUrl`을 비워 두면 **미리보기 모드**로 열린다. 서버 없이 화면 흐름만 볼 수 있고 데이터는 저장되지 않는다.
    - `accountNumber`가 비어 있으면 계좌번호 곧 공개로 표시되고 신청을 받지 않는다.
    - `accountHolder`는 송금 화면에 실제로 뜨는 이름(토스유현준)과 같게 둔다.
    - 제목, 소개 문구, 후원 방법 문구는 `docs/index.html`에서 직접 고친다.
