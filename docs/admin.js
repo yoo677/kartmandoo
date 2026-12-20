@@ -36,7 +36,7 @@
   }
 
   async function load() {
-    const { donations, deposits, failed_notifications } = await api({ action: "overview" });
+    const { donations, deposits, failed_notifications, messages } = await api({ action: "overview" });
     const confirmed = donations.filter((d) => d.status === "confirmed");
     const pending = donations.filter((d) => d.status === "pending");
     const unmatched = deposits.filter((d) => !d.donation_id);
@@ -61,8 +61,16 @@
       }
       const btn = el("button", "연결", "small");
       btn.onclick = () => act({ action: "match", deposit_id: dep.id, donation_id: sel.value }, sel.value);
-      box.append(sel, btn);
-      return row([time(dep.received_at), dep.depositor_name ?? "(못 읽음)", won(dep.amount), dep.raw_text, box]);
+      // 사이트에서 신청하지 않고 계좌로 바로 보낸 입금은 이름을 적어 후원으로 올린다.
+      const adopt = el("button", "새 후원으로 등록", "small");
+      adopt.onclick = () => {
+        const name = prompt(`${won(dep.amount)} 입금을 후원으로 등록한다.\n토스 앱 거래내역에 나온 보낸 사람 이름을 적는다. (익명으로 올리려면 이름 뒤에 * 를 붙인다)`);
+        if (!name?.trim()) return;
+        const anonymous = name.trim().endsWith("*");
+        act({ action: "adopt", deposit_id: dep.id, name: name.trim().replace(/\*+$/, "").trim(), anonymous });
+      };
+      box.append(sel, btn, adopt);
+      return row([time(dep.received_at), dep.depositor_name ?? "(알림에 없음)", won(dep.amount), dep.raw_text, box]);
     }));
 
     const depositOf = new Map(deposits.filter((d) => d.donation_id).map((d) => [d.donation_id, d]));
@@ -73,8 +81,19 @@
       if (dep) {
         action = el("button", "연결 해제", "small");
         action.onclick = () => confirm(`${d.donor_name} ${won(d.amount)}의 입금 연결을 해제할까?`) && act({ action: "release", deposit_id: dep.id }, true);
+      } else if (d.status === "pending") {
+        action = el("button", "삭제", "small");
+        action.onclick = () => confirm(`${d.donor_name} ${won(d.amount)} 신청을 삭제할까?`) && act({ action: "delete_donation", donation_id: d.id }, true);
       }
-      return row([time(d.created_at), d.donor_name, won(d.amount), tag, action]);
+      const name = d.donor_name + (d.anonymous ? " (익명 표시)" : "");
+      const sent = d.status === "confirmed" ? "" : d.claimed_at ? `누름 ${time(d.checked_at ?? d.claimed_at)}` : "안 누름";
+      return row([time(d.created_at), name, won(d.amount), tag, sent, action]);
+    }));
+
+    $("messages").replaceChildren(...messages.map((m) => {
+      const del = el("button", "삭제", "small");
+      del.onclick = () => confirm("이 응원 글을 삭제할까?") && act({ action: "delete_message", message_id: m.id }, true);
+      return row([time(m.created_at), m.name || "익명", m.body, del]);
     }));
 
     $("failed").replaceChildren(...failed_notifications.map((n) => row([time(n.received_at), n.title, n.body])));
@@ -85,7 +104,7 @@
     if (!ok) return;
     try {
       const r = await api(body);
-      if (r.ok === false) alert("처리하지 못했다. 이미 다른 신청과 연결됐을 수 있다.");
+      if (r.ok === false) alert("처리하지 못했다. 이미 처리됐거나 다른 신청과 연결됐을 수 있다.");
       await load();
     } catch (e) {
       alert(e.message);

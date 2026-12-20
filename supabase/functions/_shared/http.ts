@@ -33,3 +33,12 @@ export function requireSecret(name: string): string {
   if (!v || v.length < 16) throw new Error(`${name} 환경변수가 없거나 너무 짧다(16자 이상).`);
   return v;
 }
+
+// 도배 방지용 식별값. IP 원문은 저장하지 않고 해시만 남긴다.
+export async function ipHash(req: Request): Promise<string | null> {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+  if (!ip) return null;
+  const salt = Deno.env.get("INGEST_TOKEN") ?? "";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt}:${ip}`));
+  return [...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+}

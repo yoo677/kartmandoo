@@ -6,7 +6,9 @@ import { corsHeaders, json, requireSecret, safeEqual, serviceClient } from "../_
 import { parseNotification } from "../_shared/parse.ts";
 import { matchDeposit } from "../_shared/matching.ts";
 
-const DUPLICATE_WINDOW_MS = 2 * 60 * 1000;
+// 같은 알림이 연달아 두 번 전달되는 경우만 거른다.
+// 토스머니 알림에는 이름이 없어서 두 사람이 같은 금액을 보내면 문구가 완전히 같다. 범위를 길게 잡으면 진짜 입금을 버리게 된다.
+const DUPLICATE_WINDOW_MS = 5 * 1000;
 
 async function readPayload(req: Request): Promise<{ title: string; text: string }> {
   const url = new URL(req.url);
@@ -40,7 +42,6 @@ Deno.serve(async (req) => {
 
   const db = serviceClient();
   try {
-    // 같은 알림이 두 번 전달되는 경우를 거른다.
     const since = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString();
     const { data: dup } = await db
       .from("raw_notifications")

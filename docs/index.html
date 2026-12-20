@@ -1,71 +1,461 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>모금</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>카트만두 · 카트를 만들기 위해서 여러분의 도움이 필요해요!!</title>
+<meta name="description" content="LTE-SM 동아리가 직접 만드는 전기카트 '카트만두' 후원 페이지">
+<script>if("IntersectionObserver" in window)document.documentElement.classList.add("js");setTimeout(function(){document.querySelectorAll(".rv,.fade").forEach(function(e){e.classList.add("in")})},2500);</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --blue:#00a9e7; --blue2:#0086cc; --sky:#e8f6fd; --sky2:#f4fbfe; --lime:#b2e85f;
+  --ink:#111418; --ink2:#2b3038; --gray:#69717c; --gray2:#a3aab3; --line:#e8ecf0; --soft:#f5f7f9;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --col:min(1180px, 100% - 80px); --nav-h:72px;
+  --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,sans-serif;
+  --shadow:0 1px 2px rgba(17,20,24,.05),0 18px 44px rgba(17,20,24,.10),0 50px 90px rgba(36,64,112,.10);
+  --ring:0 0 0 1px rgba(17,20,24,.06);
+}
+@media (max-width:720px){:root{--col:calc(100% - 32px);--nav-h:60px}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px)}
+body{margin:0;color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.6;letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-x:clip;background:#fff;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text}
+img{display:block;max-width:100%;-webkit-user-drag:none}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.col{width:var(--col);margin:0 auto}
+.display{font-size:clamp(36px,6.4vw,84px);font-weight:700;letter-spacing:-.045em;line-height:1.12;margin:0}
+.h2{font-size:clamp(28px,4vw,48px);font-weight:700;letter-spacing:-.035em;line-height:1.22;margin:0}
+.h3{font-size:clamp(19px,2vw,22px);font-weight:650;letter-spacing:-.025em;line-height:1.35;margin:0}
+.lead{font-size:clamp(16px,1.5vw,20px);color:var(--gray);line-height:1.65;margin:0}
+.eyebrow{font-size:15px;font-weight:600;color:var(--blue2);letter-spacing:-.01em;margin:0 0 12px}
+.num{font-variant-numeric:tabular-nums}
+.note{font-size:13.5px;color:var(--gray);margin:12px 2px 0;line-height:1.55}
+.mark{position:relative;white-space:nowrap;z-index:0}
+.mark::before{content:"";position:absolute;left:-.06em;right:-.06em;bottom:.08em;height:.36em;background:rgba(178,232,95,.72);z-index:-1;transform-origin:left;transform:scaleX(var(--t,1));transition:transform 1s var(--ease) .5s;border-radius:2px}
+.js .mark::before{--t:0}.js .in .mark::before{--t:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border-radius:99px;border:0;font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .2s var(--ease),background .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.dark{background:var(--ink);color:#fff}.btn.dark:hover{background:var(--ink2)}
+.btn.light{background:rgba(17,20,24,.06);color:var(--ink)}.btn.light:hover{background:rgba(17,20,24,.1)}
+.btn.sm{height:42px;padding:0 18px;font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;font-size:12.5px;font-weight:600;background:#e6f5fd;color:var(--blue2);white-space:nowrap}
+.chip.gray{background:var(--soft);color:var(--gray)}
+.chip.lime{background:#eef9dc;color:#4f7a12}
+.live{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 0 rgba(0,169,231,.5);animation:pulse 1.8s var(--ease) infinite;flex-shrink:0}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(0,169,231,0)}100%{box-shadow:0 0 0 0 rgba(0,169,231,0)}}
+.rv .w{display:inline-block}
+.js .rv .w{opacity:0;filter:blur(10px);transform:translateY(.28em);transition:opacity .7s,filter .8s,transform .9s var(--ease);transition-delay:calc(var(--i) * 55ms)}
+.js .rv.in .w{opacity:1;filter:blur(0);transform:none}
+.js .fade{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .9s var(--ease)}
+.js .fade.in{opacity:1;transform:none}
+.sec{padding:clamp(64px,9vw,120px) 0 0}
+.sec-head{margin-bottom:clamp(24px,3.4vw,40px)}
+.sec-head .lead{margin-top:10px}
+.panel{background:#fff;border-radius:24px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 22px 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv .w,.js .fade{opacity:1;filter:none;transform:none}}
+</style>
 </head>
 <body>
-<main>
-  <h1 id="title"></h1>
-  <p class="sub" id="description"></p>
 
-  <!-- 1단계: 이름과 금액 -->
-  <section id="step-form" class="card">
-    <h2>얼마를 보내실 건가요?</h2>
-    <form id="form" novalidate>
-      <label for="name">입금자명 (송금할 때 표시될 이름)</label>
-      <input id="name" maxlength="20" autocomplete="name" placeholder="홍길동" required>
-
-      <label for="amount">금액 (원)</label>
-      <input id="amount" inputmode="numeric" placeholder="10,000" required>
-      <div class="presets" id="presets"></div>
-
-      <div class="error" id="form-error"></div>
-      <button class="primary" type="submit" id="form-submit">다음</button>
-    </form>
-  </section>
-
-  <!-- 2단계: 계좌 안내 -->
-  <section id="step-transfer" class="card" hidden>
-    <h2>아래 계좌로 송금해 주세요</h2>
-    <div class="row"><span class="k">은행</span><span class="v" id="bank"></span></div>
-    <div class="row"><span class="k">계좌번호</span><span class="v"><span id="account"></span><button class="copy" data-copy="account">복사</button></span></div>
-    <div class="row"><span class="k">예금주</span><span class="v" id="holder"></span></div>
-    <div class="row"><span class="k">금액</span><span class="v"><span id="t-amount"></span><button class="copy" data-copy="amount">복사</button></span></div>
-    <div class="row"><span class="k">입금자명</span><span class="v" id="t-name"></span></div>
-    <div class="notice">
-      금액과 입금자명이 위와 정확히 같아야 자동으로 확인됩니다. 다른 사람 명의 계좌로 보내면 입금자명을 위 이름으로 바꿔 주세요.
+<style>
+.nav{position:fixed;inset:0 0 auto;height:var(--nav-h);z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(14.6px);-webkit-backdrop-filter:blur(14.6px);box-shadow:0 1px 0 rgba(17,20,24,.05)}
+.nav .col{height:100%;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.03em;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;position:relative}
+.logo i::before{content:"";width:14px;height:6px;border-radius:2px 5px 2px 2px;background:#fff;transform:translateY(-1px)}
+.logo i::after{content:"";position:absolute;bottom:7px;left:8px;width:4px;height:4px;border-radius:50%;background:var(--lime);box-shadow:10px 0 0 var(--lime)}
+.nav-links{display:flex;align-items:center;gap:28px;font-size:15px;font-weight:500;color:var(--ink2)}
+.nav-links a{text-decoration:none}
+.nav-links a:not(.btn):hover{color:var(--blue2)}
+@media (max-width:720px){.nav-links a:not(.btn){display:none}}
+@media (hover:none){.nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.97)}}
+.sheet{position:relative;z-index:2;background:#fff;border-radius:0 0 60px 60px;box-shadow:0 30px 60px rgba(36,64,112,.08);padding-bottom:clamp(64px,8vw,100px)}
+@media (max-width:720px){.sheet{border-radius:0 0 36px 36px}}
+</style>
+<nav class="nav" aria-label="주 메뉴">
+  <div class="col">
+    <a class="logo" href="#top"><i aria-hidden="true"></i>카트만두</a>
+    <div class="nav-links">
+      <a href="#board">실시간 순위</a>
+      <a href="#reward">보상</a>
+      <a href="#wall">응원 게시판</a>
+      <a class="btn dark sm" href="#how">후원하기</a>
     </div>
-    <div class="error" id="transfer-error"></div>
-    <button class="primary" id="done">송금 완료</button>
-    <button class="ghost" id="restart">처음부터 다시 입력</button>
-  </section>
+  </div>
+</nav>
 
-  <!-- 3단계: 확인 중 -->
-  <section id="step-checking" class="card center" hidden>
-    <div class="spinner"></div>
-    <h2>입금을 확인하고 있어요</h2>
-    <p class="sub" id="checking-msg">은행 알림이 도착하는 데 몇 초에서 1분 정도 걸릴 수 있어요.</p>
-    <div id="checking-timeout" hidden>
-      <div class="notice">
-        아직 입금이 확인되지 않았어요. 송금을 마쳤다면 잠시 뒤 다시 확인해 주세요.
-        금액이나 입금자명이 달랐다면 관리자가 직접 확인한 뒤 처리합니다.
+<div class="sheet" id="top">
+
+<style>
+.hero{position:relative;padding:calc(var(--nav-h) + clamp(48px,8vw,96px)) 0 clamp(20px,3vw,40px);text-align:center;overflow:hidden;
+  background:radial-gradient(42% 52% at 12% 4%,rgba(158,219,248,.5),transparent 70%),radial-gradient(36% 46% at 92% 18%,rgba(178,232,95,.22),transparent 70%)}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px}
+.hero .lead{max-width:580px;margin:22px auto 0}
+.hero-btns{display:flex;gap:10px;justify-content:center;margin-top:32px;flex-wrap:wrap}
+.demo{display:inline-flex;margin:0 auto 18px;background:rgba(17,20,24,.06);color:var(--ink2);font-size:13px;font-weight:500;padding:6px 12px;border-radius:99px}
+.demo[hidden]{display:none}
+.goal{margin-top:clamp(36px,5vw,56px);background:#fff;border-radius:28px;box-shadow:var(--shadow);padding:clamp(22px,3vw,36px);text-align:left}
+.goal-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.goal-label{font-size:15px;color:var(--gray);font-weight:500}
+.raised{font-size:clamp(40px,6vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1.1}
+.goal-right{text-align:right;font-size:15px;color:var(--gray)}
+.goal-right b{color:var(--ink);font-weight:650}
+.lane{position:relative;height:42px;margin-top:22px}
+.track{position:absolute;left:0;right:0;bottom:0;height:14px;border-radius:99px;background:var(--soft);box-shadow:inset 0 0 0 1px rgba(17,20,24,.04);overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue2),var(--blue));transition:width 1.2s var(--ease)}
+.flag{position:absolute;right:0;bottom:16px;width:18px;height:22px}
+.flag::before{content:"";position:absolute;left:0;bottom:0;width:2px;height:22px;background:var(--ink)}
+.flag::after{content:"";position:absolute;left:2px;top:0;width:14px;height:10px;background:conic-gradient(var(--ink) 25%,#fff 0 50%,var(--ink) 0 75%,#fff 0) 0 0/7px 5px;box-shadow:var(--ring)}
+.car{position:absolute;bottom:10px;left:23px;width:46px;height:26px;transform:translateX(-50%);transition:left 1.2s var(--ease)}
+.car .body{position:absolute;left:2px;right:0;bottom:6px;height:11px;background:var(--ink);border-radius:3px 9px 4px 4px}
+.car .seat{position:absolute;left:14px;bottom:15px;width:12px;height:9px;border-radius:6px 6px 0 0;background:var(--blue)}
+.car .wh{position:absolute;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--ink2);box-shadow:inset 0 0 0 3px #3a4150,inset 0 0 0 6px var(--gray2)}
+.car .wh.a{left:3px}.car .wh.b{right:2px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px;border-top:1px solid var(--line)}
+.stat{padding:16px 4px 2px;text-align:center}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat b{display:block;font-size:clamp(20px,2.4vw,26px);font-weight:700;letter-spacing:-.03em}
+.stat small{color:var(--gray);font-size:13.5px}
+@media (max-width:720px){.hero-btns .btn{flex:1}.goal-top{flex-direction:column;align-items:flex-start;gap:6px}.goal-right{text-align:left}}
+</style>
+<header class="hero">
+  <div class="col">
+    <div class="demo" id="demo" hidden>미리보기 모드 · 서버에 연결되지 않았어요</div>
+    <p class="eyebrow"><span class="live" aria-hidden="true"></span>기계공학 동아리 LTE-SM의 전기카트</p>
+    <h1 class="display rv">카트를 만들기 위해서<br>여러분의 <span class="mark">도움</span>이 필요해요!!</h1>
+    <p class="lead fade">우리 동아리 6명이 직접 설계하고 조립하고 있는 전기카트 카트만두예요. 후원해 주시면 완성된 카트를 운동장에서 직접 타 볼 수 있어요.</p>
+    <div class="hero-btns fade">
+      <a class="btn dark" href="#how">후원하기</a>
+      <a class="btn light" href="#board">실시간 순위 보기</a>
+    </div>
+    <div class="goal fade" aria-live="polite">
+      <div class="goal-top">
+        <div><div class="goal-label">지금까지 모인 금액</div><div class="raised num" id="raised">0원</div></div>
+        <div class="goal-right">목표 <b class="num" id="goalText">300,000원</b><br><span id="remain">300,000원 남았어요</span></div>
       </div>
-      <button class="primary" id="recheck">다시 확인</button>
-      <button class="ghost" id="back-to-transfer">계좌 정보 다시 보기</button>
+      <div class="lane" aria-hidden="true">
+        <div class="track"><div class="fill" id="fill"></div></div>
+        <div class="flag"></div>
+        <div class="car" id="car"><div class="seat"></div><div class="body"></div><div class="wh a"></div><div class="wh b"></div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b class="num" id="pct">0%</b><small>달성률</small></div>
+        <div class="stat"><b class="num" id="cnt">0</b><small>후원 횟수</small></div>
+        <div class="stat"><b class="num" id="ride">0분</b><small>적립된 시승 시간</small></div>
+      </div>
     </div>
-  </section>
+  </div>
+</header>
 
-  <!-- 4단계: 완료 -->
-  <section id="step-done" class="card center" hidden>
-    <p class="big-check">✓</p>
-    <h2>입금이 확인됐어요</h2>
-    <p class="sub"><span id="d-name"></span>님, <span id="d-amount"></span>원을 보내 주셔서 고맙습니다.</p>
-    <button class="ghost" id="new-donation">새로 후원하기</button>
-  </section>
-</main>
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr) minmax(0,1fr);gap:20px;align-items:stretch;grid-template-areas:"rank photo reward"}
+.rank{grid-area:rank}
+.xl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+.xl col.no{width:64px}
+.xl th{height:36px;background:var(--soft);color:var(--gray);font-size:13px;font-weight:600;text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.xl th,.xl td{padding:0 12px;text-align:center}
+.xl th+th,.xl td+td{border-left:1px solid var(--line)}
+.xl td{height:46px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xl tr:last-child td{border-bottom:0}
+.xl td.nm{font-weight:600}
+.xl td.nm small{color:var(--gray2);font-weight:500;margin-left:5px;font-size:12px}
+.xl td.am{font-weight:650}
+.xl tr.empty td{color:var(--gray2);font-weight:400}
+.rk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-size:13px;font-weight:700;color:var(--gray)}
+tr.r1 .rk{background:var(--ink);color:#fff}
+tr.r2 .rk,tr.r3 .rk{background:#e6f5fd;color:var(--blue2)}
+tr.r1 td.am{color:var(--blue2)}
+tr.hit td{animation:hit 1.6s var(--ease)}
+@keyframes hit{0%,30%{background:rgba(178,232,95,.45)}100%{background:transparent}}
+.photo{grid-area:photo;position:relative;margin:0;border-radius:28px;overflow:hidden;min-height:540px;background:var(--soft);box-shadow:var(--shadow)}
+.photo picture{position:absolute;inset:0}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;z-index:1;background:linear-gradient(180deg,transparent,rgba(17,20,24,.74))}
+.photo-tag{position:absolute;z-index:2;left:18px;top:18px;display:flex;gap:6px;flex-wrap:wrap}
+.photo-tag .chip{background:rgba(255,255,255,.88);box-shadow:var(--ring)}
+.photo-cap{position:absolute;z-index:2;left:0;right:0;bottom:22px;text-align:center;color:#fff}
+.photo-cap b{display:block;font-size:20px;font-weight:700;letter-spacing:-.03em}
+.photo-cap span{font-size:14px;color:rgba(255,255,255,.8)}
+.reward{grid-area:reward}
+.rw-group{padding:0 22px 20px}
+.rw-group+.rw-group{border-top:1px solid var(--line);padding-top:18px}
+.rw-title{font-size:13.5px;font-weight:600;color:var(--gray);margin:0 0 10px}
+.rw{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:var(--soft)}
+.rw+.rw{margin-top:8px}
+.rw-key{min-width:72px;font-weight:700;letter-spacing:-.02em;font-size:17px}
+.rw-val{flex:1;font-weight:500;font-size:15px;color:var(--ink2)}
+.rw-time{font-size:22px;font-weight:700;color:var(--blue2);letter-spacing:-.03em}
+.rw.big{background:var(--ink);color:#fff}
+.rw.big .rw-val{color:rgba(255,255,255,.72)}
+.rw.big .rw-time{color:var(--lime)}
+@media (max-width:1080px){
+  .board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"photo photo" "rank reward"}
+  .photo{min-height:0;aspect-ratio:16/10}
+}
+@media (max-width:720px){
+  .board{grid-template-columns:minmax(0,1fr);grid-template-areas:"photo" "rank" "reward";gap:14px}
+  .photo{aspect-ratio:4/5;border-radius:24px}
+  .panel{border-radius:22px}
+  .xl col.no{width:52px}
+  .rw-group,.panel-head{padding-left:18px;padding-right:18px}
+}
+</style>
+<section class="sec" id="board">
+  <div class="col">
+    <div class="sec-head">
+      <p class="eyebrow">LIVE</p>
+      <h2 class="h2 rv">실시간 후원 순위</h2>
+      <p class="lead">입금이 확인되면 바로 순위표에 올라가요.</p>
+    </div>
+    <div class="board">
+      <div class="panel rank">
+        <div class="panel-head"><h3 class="h3">후원 순위</h3><span class="chip"><span class="live" style="width:6px;height:6px"></span>실시간</span></div>
+        <table class="xl">
+          <colgroup><col class="no"><col><col></colgroup>
+          <thead><tr><th>순위</th><th>후원자</th><th>금액</th></tr></thead>
+          <tbody id="rankBody"><tr class="empty"><td><span class="rk">1</span></td><td class="nm">-</td><td></td></tr><tr class="empty"><td><span class="rk">2</span></td><td class="nm">-</td><td></td></tr><tr class="empty"><td><span class="rk">3</span></td><td class="nm">-</td><td></td></tr><tr class="empty"><td><span class="rk">4</span></td><td class="nm">-</td><td></td></tr><tr class="empty"><td><span class="rk">5</span></td><td class="nm">-</td><td></td></tr><tr class="empty"><td><span class="rk">6</span></td><td class="nm">-</td><td></td></tr><tr class="empty"><td><span class="rk">7</span></td><td class="nm">-</td><td></td></tr><tr class="empty"><td><span class="rk">8</span></td><td class="nm">-</td><td></td></tr><tr class="empty"><td><span class="rk">9</span></td><td class="nm">-</td><td></td></tr><tr class="empty"><td><span class="rk">10</span></td><td class="nm">-</td><td></td></tr></tbody>
+        </table>
+      </div>
+      <figure class="photo">
+        <div class="photo-tag"><span class="chip">조립 중</span><span class="chip gray">액셀 · 브레이크 장착</span></div>
+        <picture><source media="(min-width:721px) and (max-width:1080px)" srcset="photo-wide.jpg"><img src="photo.jpg" width="1000" height="1152" decoding="async" alt="직접 만든 알루미늄 프레임 카트에 탑승해 핸들을 잡은 동아리원"></picture>
+        <figcaption class="photo-cap"><b>카트만두 1호</b><span>12월 28일 완성 예정</span></figcaption>
+      </figure>
+      <div class="panel reward" id="reward">
+        <div class="panel-head"><h3 class="h3">후원 보상</h3><span class="chip lime">완성 후 운동장에서</span></div>
+        <div class="rw-group">
+          <p class="rw-title">금액별 보상 · 카트 시승</p>
+          <div id="tierList"><div class="rw "><span class="rw-key num">5,000원</span><span class="rw-val">카트 시승</span><span class="rw-time num">5분</span></div><div class="rw big"><span class="rw-key num">9,000원</span><span class="rw-val">카트 시승</span><span class="rw-time num">10분</span></div></div>
+          
+          <p class="note">시승은 한 사람당 최대 10분이에요.</p>
+        </div>
+        <div class="rw-group">
+          <p class="rw-title">순위별 보상</p>
+          <div id="rankRewardList"><div class="rw"><span class="rw-key">1등</span><span class="rw-val"></span><span class="chip gray">추후 공개</span></div><div class="rw"><span class="rw-key">2등</span><span class="rw-val"></span><span class="chip gray">추후 공개</span></div><div class="rw"><span class="rw-key">3등</span><span class="rw-val"></span><span class="chip gray">추후 공개</span></div><div class="rw"><span class="rw-key">4~10등</span><span class="rw-val"></span><span class="chip gray">추후 공개</span></div></div>
+          
+          <p class="note">순위별 보상은 곧 공개할게요.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.wall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
+.write{background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:22px}
+.write form{display:grid;gap:10px;margin-top:14px}
+.field{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:0;border-radius:14px;padding:13px 16px;width:100%;box-shadow:var(--ring)}
+.field:focus{outline:2px solid var(--blue);outline-offset:0}
+textarea.field{resize:vertical;min-height:110px;line-height:1.5}
+.write-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.count{font-size:13px;color:var(--gray2)}
+.posts{background:#fff;border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.posts-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.posts-head b{font-size:17px;font-weight:650}
+.post{padding:16px 22px;border-bottom:1px solid var(--line)}
+.post:last-child{border-bottom:0}
+.post.new{animation:hit 1.6s var(--ease)}
+.post-head{display:flex;gap:8px;align-items:baseline;font-size:14px;color:var(--gray)}
+.post-head b{color:var(--ink);font-weight:650;font-size:15px}
+.post p{margin:4px 0 0;font-size:16px;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+.posts-empty{padding:48px 22px;text-align:center;color:var(--gray2);font-size:15px}
+.more-wrap{padding:14px 22px 18px;text-align:center}
+@media (max-width:860px){.wall{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.post,.posts-head{padding-left:18px;padding-right:18px}.write{padding:18px}}
+</style>
+<section class="sec" id="wall">
+  <div class="col">
+    <div class="sec-head">
+      <p class="eyebrow">응원 게시판</p>
+      <h2 class="h2 rv">한마디 남겨 주세요</h2>
+      <p class="lead">후원하지 않아도 누구나 쓸 수 있어요.</p>
+    </div>
+    <div class="wall">
+      <div class="write fade">
+        <h3 class="h3">글쓰기</h3>
+        <form id="postForm">
+          <input class="field" id="pName" maxlength="12" placeholder="이름 (비우면 익명)" autocomplete="off">
+          <textarea class="field" id="pText" maxlength="150" placeholder="카트만두에게 응원 한마디" required></textarea>
+          <div class="write-foot"><span class="count" id="pCount">0 / 150</span><button class="btn dark sm" type="submit" id="pBtn">등록</button></div>
+        </form>
+        <p class="note">욕설이나 다른 사람을 불편하게 하는 글은 지워질 수 있어요.</p>
+      </div>
+      <div class="posts">
+        <div class="posts-head"><b>응원 <span class="num" id="postCount">0</span>개</b><span class="chip"><span class="live" style="width:6px;height:6px"></span>실시간</span></div>
+        <div id="postList"><div class="posts-empty">첫 응원 글을 남겨 주세요</div></div>
+        <div class="more-wrap" id="moreWrap" hidden><button class="btn light sm" id="moreBtn">더 보기</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.steps li{border-bottom:1px solid var(--line);padding:20px 0;cursor:pointer}
+.steps .st{display:flex;gap:14px;align-items:baseline;font-size:clamp(18px,1.8vw,22px);font-weight:650;letter-spacing:-.025em;color:#b0b8c1;transition:color .3s var(--ease)}
+.steps .st em{font-style:normal;font-size:15px;font-weight:600}
+.steps .desc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.steps .desc>div{overflow:hidden}
+.steps .desc p{margin:10px 0 0 30px;color:var(--gray);font-size:16px}
+.steps li.on .st{color:var(--ink)}
+.steps li.on .st em{color:var(--blue2)}
+.steps li.on .desc{grid-template-rows:1fr}
+.acct{background:#fff;border-radius:28px;box-shadow:var(--shadow);padding:clamp(24px,3vw,32px)}
+.acct-bank{font-size:15px;color:var(--gray)}
+.acct-no{font-size:clamp(24px,2.8vw,32px);font-weight:700;letter-spacing:-.03em;margin:4px 0 20px}
+.acct-no.wait{color:var(--gray2)}
+.acct-row{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:720px){.how{grid-template-columns:minmax(0,1fr)}}
+.dform{display:grid;gap:10px;margin-top:14px}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button{font:inherit;font-size:14px;font-weight:600;height:36px;padding:0 14px;border-radius:99px;border:0;background:var(--sky);color:var(--blue2);cursor:pointer}
+.check{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--gray)}
+.err{color:#d23c3c;font-size:14px;margin:0;min-height:0}
+.err:empty{display:none}
+.acct-no{-webkit-user-select:text;user-select:text}
+.kv{margin:0 0 20px;border-top:1px solid var(--line)}
+.kv div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.kv dt{color:var(--gray)}.kv dd{margin:0;font-weight:650}
+.linkbtn{font:inherit;font-size:inherit;color:var(--blue2);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.wait-box{text-align:center;padding:12px 0}
+.spin{width:36px;height:36px;margin:8px auto 16px;border-radius:50%;border:4px solid var(--sky);border-top-color:var(--blue);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wait-box .acct-row{justify-content:center;margin-top:16px}
+.done-amt{font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.03em;color:var(--blue2);margin:6px 0 20px}
+</style>
+<section class="sec" id="how">
+  <div class="col">
+    <div class="sec-head">
+      <p class="eyebrow">후원하는 방법</p>
+      <h2 class="h2 rv">송금 한 번이면 끝나요</h2>
+    </div>
+    <div class="how">
+      <ol class="steps" id="steps">
+        <li class="on"><div class="st"><em>01</em>이름과 금액 적기</div><div class="desc"><div><p>이름은 순위표에 올라가요. 공개가 싫으면 익명을 골라 주세요.</p></div></div></li>
+        <li><div class="st"><em>02</em>계좌로 송금하기</div><div class="desc"><div><p>토스, 카카오페이, 은행 앱 어디서 보내도 돼요. 적은 금액과 똑같이 보내 주세요.</p></div></div></li>
+        <li><div class="st"><em>03</em>송금 완료 누르기</div><div class="desc"><div><p>입금이 확인되면 바로 순위표에 올라가요.</p></div></div></li>
+        <li><div class="st"><em>04</em>운동장에서 시승하기</div><div class="desc"><div><p>12월 28일 완성 예정이에요. 시승은 내년 학기 초로 미뤄질 수 있어요.</p></div></div></li>
+      </ol>
+      <div class="acct fade" id="donate" aria-live="polite">
+        <div id="step-form">
+          <h3 class="h3">후원 신청</h3>
+          <form class="dform" id="dForm">
+            <input class="field" id="dName" maxlength="20" placeholder="이름 (순위표에 표시돼요)" autocomplete="off" required>
+            <input class="field" id="dAmount" inputmode="numeric" placeholder="금액 (원)" autocomplete="off" required>
+            <div class="presets" id="presets"></div>
+            <label class="check"><input type="checkbox" id="dAnon"> 순위표에 익명으로 표시</label>
+            <p class="err" id="dErr" role="alert"></p>
+            <button class="btn dark" type="submit" id="dBtn">다음</button>
+          </form>
+          <p class="note">후원은 자율이에요. 누구에게도 강요하지 않아요.</p>
+        </div>
+        <div id="step-transfer" hidden>
+          <div class="acct-bank" id="bankName"></div>
+          <div class="acct-no num" id="acctNo"></div>
+          <dl class="kv">
+            <div><dt>보낼 금액</dt><dd class="num" id="tAmount"></dd></div>
+            <div><dt>신청한 이름</dt><dd id="tName"></dd></div>
+          </dl>
+          <div class="acct-row">
+            <button class="btn light" type="button" id="copyBtn">계좌번호 복사</button>
+            <button class="btn dark" type="button" id="sentBtn">송금 완료</button>
+          </div>
+          <p class="note">적은 금액과 똑같이 보내 주세요. 금액이 다르면 자동으로 확인되지 않아요.<br><button class="linkbtn" type="button" id="restartBtn">처음부터 다시 적기</button></p>
+        </div>
+        <div id="step-checking" hidden>
+          <div class="wait-box">
+            <div class="spin" id="spin" aria-hidden="true"></div>
+            <h3 class="h3" id="waitTitle">입금을 확인하고 있어요</h3>
+            <p class="note" id="waitMsg">보통 1분 안에 확인돼요. 이 화면을 닫지 말아 주세요.</p>
+            <div class="acct-row" id="waitBtns" hidden>
+              <button class="btn dark" type="button" id="recheckBtn">다시 확인</button>
+              <button class="btn light" type="button" id="backBtn">계좌 다시 보기</button>
+            </div>
+          </div>
+        </div>
+        <div id="step-done" hidden>
+          <p class="eyebrow">입금 확인 완료</p>
+          <h3 class="h3"><span id="doneName"></span>님, 고마워요</h3>
+          <div class="done-amt num" id="doneAmt"></div>
+          <div class="acct-row">
+            <a class="btn dark" href="#board">순위 보기</a>
+            <button class="btn light" type="button" id="againBtn">한 번 더 후원하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.club{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.card{background:var(--soft);border-radius:28px;padding:clamp(24px,3vw,32px)}
+.members{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.member{display:flex;align-items:center;gap:6px;height:42px;padding:0 18px;border-radius:99px;background:#fff;box-shadow:var(--ring);font-weight:600;font-size:15px}
+.member.lead{background:var(--ink);color:#fff;box-shadow:none}
+.member.lead small{color:var(--lime)}
+.member small{font-size:12px;color:var(--blue2);font-weight:600}
+.info{list-style:none;margin:16px 0 0;padding:0}
+.info li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:15.5px}
+.info li:last-child{border-bottom:0}
+.info li span:first-child{color:rgba(255,255,255,.75);flex-shrink:0}
+.info li span:last-child{text-align:right;font-weight:500}
+.card.blue{background:linear-gradient(140deg,#16b6f0,var(--blue2));color:#fff}
+@media (max-width:860px){.club{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="club">
+  <div class="col">
+    <div class="sec-head">
+      <p class="eyebrow">만드는 사람들</p>
+      <h2 class="h2 rv">기계공학 동아리 LTE-SM</h2>
+    </div>
+    <div class="club">
+      <div class="card fade">
+        <h3 class="h3">동아리원 6명</h3>
+        <div class="members" id="members"><span class="member lead">유현준<small>팀장</small></span><span class="member ">서예준</span><span class="member ">성시준</span><span class="member ">김지호</span><span class="member ">서용환</span><span class="member ">성준모</span></div>
+          
+        <p class="note">부품은 동아리원들이 직접 돈을 모아 사고 있어요. 지금은 프레임에 액셀과 브레이크까지 달았고, 배터리와 회로, 아크릴 외장 작업이 남았어요.</p>
+      </div>
+      <div class="card blue fade">
+        <h3 class="h3">안내</h3>
+        <ul class="info" id="infoList"><li><span>동아리</span><span>LTE-SM (기계공학)</span></li><li><span>팀장</span><span>유현준</span></li><li><span>목표 금액</span><span>300,000원</span></li><li><span>시승 장소</span><span>학교 운동장</span></li><li><span>완성 예정</span><span>12월 28일</span></li><li><span>시승 일정</span><span>내년 학기 초로 미뤄질 수 있어요</span></li><li><span>문의</span><span>Teams 26058@sshs.hs.kr</span></li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<style>
+.foot{position:sticky;bottom:0;z-index:1;background:var(--sky);margin-top:-60px;padding:120px 0 56px}
+.foot .col{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.foot .big{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.04em;line-height:1.2}
+.foot p{margin:8px 0 0;color:var(--gray);font-size:14.5px}
+.toast{position:fixed;left:50%;top:calc(var(--nav-h) + 14px);transform:translate(-50%,-12px);opacity:0;visibility:hidden;z-index:70;background:#fff;box-shadow:var(--shadow),var(--ring);border-radius:16px;padding:14px 20px;font-weight:600;font-size:15.5px;transition:transform .6s var(--ease),opacity .4s,visibility .4s;max-width:calc(100% - 32px);display:flex;align-items:center;gap:10px}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);flex-shrink:0;box-shadow:0 0 0 4px rgba(178,232,95,.3)}
+.confetti{position:fixed;top:-12px;width:8px;height:14px;border-radius:2px;z-index:80;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(106vh) rotate(720deg)}}
+@media (max-width:720px){.foot{padding:100px 0 40px}}
+</style>
+<footer class="foot">
+  <div class="col">
+    <div>
+      <div class="big">끝까지 달려 볼게요.</div>
+      <p>LTE-SM 카트만두 · 문의 Teams <span id="contact">26058@sshs.hs.kr (유현준)</span></p>
+    </div>
+    <a class="btn dark" href="#how">후원하기</a>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
