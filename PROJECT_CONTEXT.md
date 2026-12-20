@@ -235,12 +235,12 @@ name(12자 이하, 비면 익명), body(1~150자), created_at, ip_hash.
   - 배포는 Supabase 관리 API로 했다. 샌드박스에서 Postgres 포트에 직접 붙을 수 없어서 `db push` 대신 SQL 실행 API로 마이그레이션을 넣고 `supabase_migrations.schema_migrations`에 버전을 직접 기록했다
   - **새 Supabase 프로젝트는 테이블을 만들어도 `service_role`에 읽기와 쓰기 권한을 자동으로 주지 않는다.** 로컬에서는 자동으로 주어져서 드러나지 않았고, 실제 서버에서 모든 DB 호출이 서버 오류로 실패했다. `20261220010000_grants.sql`에서 권한을 명시했다. 테이블이나 RPC를 추가하면 grant도 같이 써야 한다
 
+- [x] **GitHub Pages 공개 (2026-12-20).** main 브랜치의 `/docs`. 후원 사이트 `https://yoo677.github.io/kartmandoo/`, 관리자 화면은 뒤에 `admin.html`. 브라우저로 열어 서버 응답 200과 사진 로딩을 확인했다. main에 푸시하면 자동으로 다시 배포된다
+
 ### 아직 안 됨 / 사용자가 직접 해야 함
 - [ ] 순위별 보상(`docs/config.js`의 `rankRewards`)이 비어 있다
-- [ ] GitHub Pages 설정 (비공개 저장소면 GitHub Pro 필요) 또는 Netlify, Cloudflare Pages
 - [ ] 태블릿에 토스 로그인, MacroDroid 매크로 설정, 실제 1,000원으로 전체 흐름 확인
 - [ ] 동아리원 실명과 팀장 Teams 주소가 페이지에 공개된다. 본인들 동의 확인
-- [ ] main 브랜치 병합 (사용자 요청 시에만)
 
 ## 9. 미확인 사항과 리스크 (우선순위 순)
 
