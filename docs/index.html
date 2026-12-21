@@ -152,7 +152,6 @@ a{color:inherit}
     </div>
   </div>
 </header>
-
 <style>
 .board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr) minmax(0,1fr);gap:20px;align-items:stretch;grid-template-areas:"rank photo reward"}
 .rank{grid-area:rank}
@@ -491,9 +490,25 @@ html.fx-lock,html.fx-lock body{overflow:hidden}
   @media(max-width:720px){.brand-emblem{left:3%;top:155px;opacity:.16;transform:translate3d(var(--brand-x,0px),var(--brand-y,0px),0) rotate(var(--brand-r,0deg)) scale(1.7)}.brand-emblem-alt{right:3%;top:335px;opacity:.13;transform:translate3d(var(--brand-x-alt,0px),var(--brand-y,0px),0) rotate(var(--brand-r-alt,180deg)) scale(1.5)}.brand-loop{height:300px;top:100px}}
   @media(prefers-reduced-motion:reduce){.brand-loop{transform:translateX(-50%) rotate(-8deg)}.brand-emblem{transform:scale(3)}.brand-emblem-alt{transform:rotate(180deg) scale(2)}#supportGarage svg{transform:none!important;opacity:1!important}}
   @media(max-width:720px) and (prefers-reduced-motion:reduce){.brand-emblem{transform:scale(1.7)}.brand-emblem-alt{transform:rotate(180deg) scale(1.5)}}
-  </style>
+  .brand-footer{display:inline-flex}
+.kt-story{position:relative;height:230vh;background:#11151c;color:white}
+.kt-story__stage{position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h));overflow:hidden;background:radial-gradient(circle at 80% 20%,#203d50,#11151c 62%)}
+.kt-story__photo{position:absolute;right:5%;top:10%;width:58%;height:78%;overflow:hidden;border-radius:24px;transform:translate3d(var(--shot-x,28vw),0,0) scale(var(--shot-s,.94));will-change:transform;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.kt-story__photo img{width:100%;height:100%;object-fit:cover;object-position:center}
+.kt-story__photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,21,28,.65),transparent 55%);pointer-events:none}
+.kt-story__copy{position:absolute;z-index:1;left:8%;top:50%;width:42%;height:240px;transform:translateY(-50%)}
+.kt-story__step{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;will-change:transform,opacity}
+.kt-story__step:first-child{opacity:var(--step-one,1);transform:translateY(var(--step-one-y,0px))}
+.kt-story__step:last-child{opacity:var(--step-two,0);transform:translateY(var(--step-two-y,60px))}
+.kt-story__kicker{color:#b2e85f;font-size:13px;font-weight:700;letter-spacing:.04em}
+.kt-story h2{font-size:clamp(32px,4.8vw,60px);line-height:1.08;letter-spacing:-.045em;margin:16px 0}
+.kt-story p{font-size:clamp(15px,1.5vw,18px);line-height:1.6;color:#d4dce2;margin:0}
+@media(max-width:720px){.kt-story__photo{right:8%;top:7%;width:84%;height:48%}.kt-story__copy{left:8%;top:auto;bottom:5%;width:84%;height:34%;transform:none}.kt-story h2{font-size:clamp(28px,7vw,42px);margin:10px 0}.kt-story p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.kt-story{height:auto}.kt-story__stage{position:relative;top:auto;height:auto;display:flex;flex-direction:column;padding:32px 6% 48px}.kt-story__photo{position:relative;right:auto;top:auto;width:100%;height:50vh;min-height:240px;transform:none!important}.kt-story__copy{position:relative;left:auto;top:auto;bottom:auto;width:auto;height:auto;transform:none}.kt-story__step{position:relative;inset:auto;opacity:1!important;transform:none!important;padding-top:32px}}
+</style>
   <script>
     (()=>{const hero=document.querySelector('.hero');if(!hero)return;const scene=document.createElement('div');scene.className='brand-scene';scene.setAttribute('aria-hidden','true');scene.innerHTML='<div class="brand-loop"></div><span class="logo brand-emblem"><i></i></span><span class="logo brand-emblem brand-emblem-alt"><i></i></span>';hero.prepend(scene);const big=document.querySelector('.foot .big');if(big){const mark=document.createElement('span');mark.className='logo brand-footer';mark.setAttribute('aria-hidden','true');mark.innerHTML='<i></i>';big.prepend(mark)}const reduce=matchMedia('(prefers-reduced-motion: reduce)');const clamp=n=>Math.max(0,Math.min(1,n));let pending=false;function paint(){pending=false;if(reduce.matches)return;const p=clamp(-hero.getBoundingClientRect().top/(innerHeight*.85));hero.style.setProperty('--brand-x',`${Math.round(p*58)}px`);hero.style.setProperty('--brand-x-alt',`${Math.round(-p*58)}px`);hero.style.setProperty('--brand-y',`${Math.round(-p*48)}px`);hero.style.setProperty('--brand-r',`${Math.round(p*180)}deg`);hero.style.setProperty('--brand-r-alt',`${Math.round(180-p*180)}deg`);hero.style.setProperty('--loop-y',`${Math.round(p*65)}px`);const garage=document.getElementById('supportGarage');if(garage){const q=clamp((innerHeight-garage.getBoundingClientRect().top)/(innerHeight*.65));garage.style.setProperty('--garage-x',`${Math.round((1-q)*-120)}px`);garage.style.setProperty('--garage-opacity',String(.55+q*.45))}}function schedule(){if(!pending){pending=true;requestAnimationFrame(paint)}}addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);if(reduce.addEventListener)reduce.addEventListener('change',schedule);schedule()})();
+  (()=>{const hero=document.querySelector('.hero');if(!hero)return;const node=(tag,cls,parent,content)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(content)e.textContent=content;if(parent)parent.appendChild(e);return e};const story=node('section','kt-story');story.setAttribute('aria-label','카트만두 이야기');const stage=node('div','kt-story__stage',story);const photo=node('div','kt-story__photo',stage);const img=node('img','',photo);img.src='photo-wide.jpg';img.alt='카트만두 전기카트';const copy=node('div','kt-story__copy',stage);[['01 / MADE BY US','아이디어가 움직이는 순간','6명의 동아리원이 직접 설계하고 조립하는 전기카트, 카트만두.'],['02 / TOGETHER','함께라면 출발은 더 가까이','여러분의 응원이 카트만두의 다음 주행을 움직입니다.']].forEach(([k,h,p])=>{const step=node('div','kt-story__step',copy);node('span','kt-story__kicker',step,k);node('h2','',step,h);node('p','',step,p)});hero.insertAdjacentElement('afterend',story);const clamp=x=>Math.max(0,Math.min(1,x));let pending=false;function paint(){pending=false;const p=clamp(((parseFloat(getComputedStyle(stage).top)||0)-story.getBoundingClientRect().top)/Math.max(1,story.offsetHeight-stage.offsetHeight));const a=clamp(p/.28),b=clamp((p-.42)/.2),c=clamp((p-.75)/.25);story.style.setProperty('--shot-x',(28*(1-a)-5*c)+'vw');story.style.setProperty('--shot-s',.94+.06*a+.03*c);story.style.setProperty('--step-one',1-b);story.style.setProperty('--step-one-y',(-40*b)+'px');story.style.setProperty('--step-two',b);story.style.setProperty('--step-two-y',(60*(1-b))+'px')}function schedule(){if(!pending){pending=true;requestAnimationFrame(paint)}}addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);schedule()})();
   </script>
   
   
