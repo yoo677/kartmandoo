@@ -197,6 +197,30 @@
     const people = [...m.values()];
     $("ride").textContent = people.reduce((s, c) => s + Math.min(cfg.maxMinutes, tierOf(c.amount)?.minutes || 0), 0) + "분";
     const ranks = people.sort((a, b) => b.amount - a.amount || a.last - b.last).slice(0, 10);
+    const stats = document.querySelector(".hero .stats");
+    let garage = document.getElementById("supportGarage");
+    if (stats && !garage) {
+      garage = document.createElement("section");
+      garage.id = "supportGarage";
+      garage.setAttribute("aria-label", "후원으로 완성하는 가상 카트");
+      garage.style.cssText = "margin-top:24px;padding:20px;border-radius:20px;background:#f3f8fb;text-align:left;color:#14212b";
+      garage.innerHTML = `<div style="display:flex;justify-content:space-between;gap:16px;align-items:start"><div><strong style="font-size:20px">함께 만드는 가상 카트</strong><p style="margin:6px 0;color:#526674;font-size:13px">모금 비율을 표현한 그림이에요. 실제 제작 현황과는 달라요.</p></div><b id="garagePct" style="color:#0089a7;font-size:20px"></b></div><svg viewBox="0 0 360 150" role="img" aria-label="모금 비율에 따라 부품이 더해지는 가상 카트 그림" style="display:block;width:100%;max-width:480px;margin:8px auto"><path d="M20 130H340" stroke="#a5bac4" stroke-width="2" stroke-dasharray="5 7"/><g data-at="0.001"><path d="M55 112L85 91H235L285 112H310M85 91L110 114H268" fill="none" stroke="#0089a7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g data-at="0.25"><circle cx="90" cy="116" r="20" fill="#172b35"/><circle cx="90" cy="116" r="8" fill="#c6d7de"/><circle cx="275" cy="116" r="20" fill="#172b35"/><circle cx="275" cy="116" r="8" fill="#c6d7de"/></g><g data-at="0.5"><path d="M126 88L119 49Q119 41 128 43L154 50L161 90Z" fill="#244b5b"/></g><g data-at="0.75"><path d="M177 91L199 67H245L281 91Z" fill="#b2e85f" stroke="#73a92e" stroke-width="3"/></g><g data-at="1"><path d="M188 88L205 53M193 49L218 59" fill="none" stroke="#172b35" stroke-width="6" stroke-linecap="round"/></g></svg><div style="font-size:12px;color:#526674;line-height:1.6">첫 후원 프레임 · 25% 바퀴 · 50% 좌석 · 75% 차체 · 100% 핸들</div><div style="margin-top:16px;border-top:1px solid #d5e4e9;padding-top:14px"><strong>함께 달리는 후원자 TOP 10</strong><div id="garageNames" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div></div>`;
+      stats.after(garage);
+    }
+    if (garage) {
+      garage.querySelector("#garagePct").textContent = Math.floor(p * 100) + "%";
+      garage.querySelectorAll("[data-at]").forEach(part => part.setAttribute("opacity", (p >= Number(part.dataset.at) || (part.dataset.at === "0.001" && total > 0)) ? "1" : "0.16"));
+      const names = garage.querySelector("#garageNames");
+      names.replaceChildren();
+      if (!ranks.length) names.textContent = "첫 후원자를 기다리고 있어요";
+      ranks.forEach((r, i) => {
+        const chip = document.createElement("span");
+        chip.style.cssText = "background:white;border:1px solid #cfe1e7;border-radius:999px;padding:6px 12px;font-size:13px";
+        chip.textContent = `${i + 1}. ${r.name}`;
+        names.append(chip);
+      });
+    }
+    
     const fresh = firstD ? [] : list.filter((d) => !prevD.has(d.id));
     const newKeys = new Set(fresh.map(keyOf));
     let rows = "";
