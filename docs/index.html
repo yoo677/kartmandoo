@@ -480,5 +480,22 @@ html.fx-lock,html.fx-lock body{overflow:hidden}
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script type="module" src="celebrate.js"></script>
+<style>
+  .hero > .col{position:relative;z-index:1}
+  .hero .brand-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:radial-gradient(circle at 8% 22%,rgba(0,154,220,.12),transparent 24%),radial-gradient(circle at 96% 34%,rgba(178,232,95,.14),transparent 26%)}
+  .brand-loop{position:absolute;left:50%;top:90px;width:min(1100px,110vw);height:380px;border:1px solid rgba(0,120,180,.13);border-radius:50%;box-shadow:0 0 0 30px rgba(0,120,180,.025),0 0 0 65px rgba(0,120,180,.025);transform:translate3d(-50%,var(--loop-y,0px),0) rotate(-8deg)}
+  .brand-emblem{position:absolute;left:7%;top:195px;width:30px;height:30px;opacity:.72;transform:translate3d(var(--brand-x,0px),var(--brand-y,0px),0) rotate(var(--brand-r,0deg)) scale(3);filter:drop-shadow(0 10px 22px rgba(0,110,160,.18))}
+  .brand-emblem-alt{left:auto;right:8%;top:300px;opacity:.36;transform:translate3d(var(--brand-x-alt,0px),var(--brand-y,0px),0) rotate(var(--brand-r-alt,180deg)) scale(2)}
+  .brand-footer{margin-right:14px;vertical-align:middle;transform:rotate(180deg)}
+  #supportGarage svg{transform:translate3d(var(--garage-x,0px),0,0);opacity:var(--garage-opacity,1);will-change:transform,opacity}
+  @media(max-width:720px){.brand-emblem{left:3%;top:155px;opacity:.16;transform:translate3d(var(--brand-x,0px),var(--brand-y,0px),0) rotate(var(--brand-r,0deg)) scale(1.7)}.brand-emblem-alt{right:3%;top:335px;opacity:.13;transform:translate3d(var(--brand-x-alt,0px),var(--brand-y,0px),0) rotate(var(--brand-r-alt,180deg)) scale(1.5)}.brand-loop{height:300px;top:100px}}
+  @media(prefers-reduced-motion:reduce){.brand-loop{transform:translateX(-50%) rotate(-8deg)}.brand-emblem{transform:scale(3)}.brand-emblem-alt{transform:rotate(180deg) scale(2)}#supportGarage svg{transform:none!important;opacity:1!important}}
+  @media(max-width:720px) and (prefers-reduced-motion:reduce){.brand-emblem{transform:scale(1.7)}.brand-emblem-alt{transform:rotate(180deg) scale(1.5)}}
+  </style>
+  <script>
+    (()=>{const hero=document.querySelector('.hero');if(!hero)return;const scene=document.createElement('div');scene.className='brand-scene';scene.setAttribute('aria-hidden','true');scene.innerHTML='<div class="brand-loop"></div><span class="logo brand-emblem"><i></i></span><span class="logo brand-emblem brand-emblem-alt"><i></i></span>';hero.prepend(scene);const big=document.querySelector('.foot .big');if(big){const mark=document.createElement('span');mark.className='logo brand-footer';mark.setAttribute('aria-hidden','true');mark.innerHTML='<i></i>';big.prepend(mark)}const reduce=matchMedia('(prefers-reduced-motion: reduce)');const clamp=n=>Math.max(0,Math.min(1,n));let pending=false;function paint(){pending=false;if(reduce.matches)return;const p=clamp(-hero.getBoundingClientRect().top/(innerHeight*.85));hero.style.setProperty('--brand-x',`${Math.round(p*58)}px`);hero.style.setProperty('--brand-x-alt',`${Math.round(-p*58)}px`);hero.style.setProperty('--brand-y',`${Math.round(-p*48)}px`);hero.style.setProperty('--brand-r',`${Math.round(p*180)}deg`);hero.style.setProperty('--brand-r-alt',`${Math.round(180-p*180)}deg`);hero.style.setProperty('--loop-y',`${Math.round(p*65)}px`);const garage=document.getElementById('supportGarage');if(garage){const q=clamp((innerHeight-garage.getBoundingClientRect().top)/(innerHeight*.65));garage.style.setProperty('--garage-x',`${Math.round((1-q)*-120)}px`);garage.style.setProperty('--garage-opacity',String(.55+q*.45))}}function schedule(){if(!pending){pending=true;requestAnimationFrame(paint)}}addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);if(reduce.addEventListener)reduce.addEventListener('change',schedule);schedule()})();
+  </script>
+  
+  
 </body>
 </html>
