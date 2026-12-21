@@ -61,7 +61,10 @@
   const stepEls = [...document.querySelectorAll("#steps li")];
   let stepIdx = 0, stepTimer = 0;
   const setStep = (i) => { stepIdx = i; stepEls.forEach((li, j) => li.classList.toggle("on", j === i)); };
-  const autoStep = () => { clearInterval(stepTimer); stepTimer = setInterval(() => setStep((stepIdx + 1) % stepEls.length), 4200); };
+  // 움직임 줄이기 설정을 켠 사람에게는 저절로 넘기지 않는다. 눌러서 넘기는 것은 그대로 된다.
+  const calmMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const autoStep = () => { clearInterval(stepTimer); if (calmMotion?.matches) return; stepTimer = setInterval(() => setStep((stepIdx + 1) % stepEls.length), 4200); };
+  calmMotion?.addEventListener?.("change", autoStep);
   stepEls.forEach((li, i) => li.addEventListener("click", () => { setStep(i); autoStep(); }));
   autoStep();
 
