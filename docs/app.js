@@ -35,7 +35,7 @@
     }
     if (body.action === "check") {
       const d = demo.pending.get(body.id);
-      if (!d) return { status: "confirmed" };
+      if (!d) throw new Error("신청을 찾을 수 없어요.");
       if (++d.checks < 2) return { status: "pending" };
       demo.pending.delete(d.id);
       demo.donations.unshift({ id: d.id, name: d.anonymous ? null : d.donor_name, amount: d.amount, at: now });
@@ -71,6 +71,7 @@
   /* ---------- 후원 신청 → 송금 → 확인 ---------- */
   let current = null; // { id, donor_name, amount }
   let pollTimer = 0;
+  let lastConfirmedId = null;
   const show = (step) => { for (const s of ["form", "transfer", "checking", "done"]) $(`step-${s}`).hidden = s !== step; };
   const save = () => {
     try {
@@ -85,6 +86,8 @@
     $("dBtn").textContent = "계좌번호 곧 공개";
   }
 
+  $("minGift").textContent = won(cfg.minAmount);
+  $("dAmount").placeholder = won(cfg.minAmount) + " 이상";
   for (const p of cfg.presets) {
     const b = document.createElement("button");
     b.type = "button";
@@ -93,7 +96,8 @@
     $("presets").appendChild(b);
   }
   $("dAmount").addEventListener("input", (e) => {
-    const digits = e.target.value.replace(/[^0-9]/g, "");
+    if (!/^[0-9,]*$/.test(e.target.value)) return;
+    const digits = e.target.value.replaceAll(",", "");
     e.target.value = digits ? Number(digits).toLocaleString("ko-KR") : "";
   });
 
@@ -108,7 +112,8 @@
   $("dForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("dName").value.trim();
-    const amount = Number($("dAmount").value.replace(/[^0-9]/g, ""));
+    const raw = $("dAmount").value.replaceAll(",", "");
+    const amount = /^[0-9]+$/.test(raw) ? Number(raw) : NaN;
     if (!name) return fail("이름을 적어 주세요.");
     if (!amount || amount < cfg.minAmount || amount > cfg.maxAmount) return fail(`금액은 ${won(cfg.minAmount)} 이상 ${won(cfg.maxAmount)} 이하로 적어 주세요.`);
     fail("");
@@ -141,12 +146,14 @@
       try {
         const { status } = await api({ action: "check", id: current.id });
         if (status === "confirmed") {
-          celebrate({ id: current.id, name: current.donor_name, amount: current.amount, mine: true });
+          const gift = current;
+          lastConfirmedId = gift.id;
           $("doneName").textContent = current.donor_name;
           $("doneAmt").textContent = won(current.amount);
           current = null; save(); // 완료된 신청은 새로고침해도 다시 띄우지 않는다
           show("done");
           loadFeed();
+          celebrate({ id: gift.id, name: gift.donor_name, amount: gift.amount, mine: true });
           return;
         }
       } catch (err) {
@@ -248,8 +255,8 @@
     // 다른 사람의 후원도 이 화면에서 터뜨린다. 오래된 것부터. 내 후원은 이미 터뜨렸으면 celebrate가 건너뛴다.
     for (const d of [...fresh].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) celebrate({ id: d.id, name: d.name, amount: d.amount });
     if (fresh.length) {
-      const d = fresh[0];
-      toast(`${d.name == null ? "익명의 후원자" : d.name}님이 ${won(d.amount)} 후원했어요`);
+      const d = fresh.find(item => item.id !== lastConfirmedId);
+      if (d) toast(`${d.name == null ? "익명의 후원자" : d.name}님이 ${won(d.amount)} 후원했어요`);
       if (prevTotal < cfg.goal && total >= cfg.goal) confetti();
     }
     prevD = new Set(list.map((d) => d.id)); prevTotal = total; firstD = false;
@@ -294,6 +301,7 @@
   let tt = 0;
   function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 3200); }
   function confetti() {
+    if (calmMotion?.matches) return;
     const c = ["#00a9e7", "#b2e85f", "#111418", "#0086cc"];
     for (let i = 0; i < 70; i++) {
       const d = document.createElement("div"); d.className = "confetti";

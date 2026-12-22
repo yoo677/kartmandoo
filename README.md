@@ -70,7 +70,7 @@ npx supabase secrets set INGEST_TOKEN=<값1> ADMIN_TOKEN=<값2>
 npx supabase functions deploy donation ingest admin --no-verify-jwt
 ```
 
-선택 설정: `npx supabase secrets set MIN_AMOUNT=1000 MAX_AMOUNT=1000000` (기본값이 이 값이다).
+선택 설정: `npx supabase secrets set MIN_AMOUNT=100 MAX_AMOUNT=1000000` (기본값이 이 값이다). 기존 MIN_AMOUNT=1000 설정이 있으면 100으로 변경하거나 제거한다. donation 함수를 먼저 반영하고 docs/config.js의 minAmount와 일치하는지 확인한다.
 
 ### 2. 웹페이지
 
@@ -105,7 +105,7 @@ npx supabase functions deploy donation ingest admin --no-verify-jwt
 
 알림 문구는 확인했지만 태블릿에서 서버까지 전달되는지는 실제로 해 봐야 안다. 배포 후 반드시:
 
-1. 사이트에서 1,000원 신청을 만들고 직접 송금한 뒤 송금 완료를 누른다.
+1. 사이트에서 100원 신청을 만들고 직접 송금한 뒤 송금 완료를 누른다.
 2. 완료 화면으로 넘어가고 순위표에 올라오는지 본다.
 3. 안 넘어가면 관리자 화면을 본다.
    - **연결 안 된 입금**에 그 입금이 있으면 전달은 된 것이고 연결 규칙 문제다.

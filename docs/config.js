@@ -10,9 +10,9 @@ window.KARTMANDOO_CONFIG = {
   accountHolder: "토스유현준", // 송금 화면에 실제로 뜨는 받는 사람 이름과 같게 적는다.
   contact: "26075@sshs.hs.kr (유현준)",
 
-  minAmount: 1000,
+  minAmount: 100,
   maxAmount: 1000000,
-  presets: [5000, 9000, 20000],
+  presets: [100, 500, 1000, 5000, 9000, 20000],
 
   // 금액별 보상
   tiers: [

@@ -22,13 +22,13 @@ const TIERS = cfg.fxTiers || { t2: 5000, t3: 9000, t4: 20000, mega: 50000 };
 // 동전이 튀어나올 때 피어오르는 연기를 회색 대신 금빛으로
 const COIN_SMOKE = ["#9a5200", "#d98a00", "#ffd45c", "#fff1a8"];
 const GOLD = ["#2b1500", "#5a2d00", "#9a5200", "#d98a00", "#f5b301", "#ffd45c", "#fff1a8", "#ffffff"];
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const won = (n) => Number(n).toLocaleString("ko-KR") + "원";
 
 /* ---------- 화면에 깔리는 요소 ---------- */
 const root = document.createElement("div");
 root.className = "fx-root";
-root.innerHTML = `<div class="fx-dim"></div><div class="fx-flash"></div><canvas class="fx-canvas"></canvas>
+root.innerHTML = `<div class="boost" role="status" hidden></div><div class="fx-dim"></div><div class="fx-flash"></div><canvas class="fx-canvas"></canvas>
   <div class="fx-banner" role="status" aria-live="polite"><div class="fx-kicker"></div><div class="fx-name"></div><div class="fx-amount num"></div></div>`;
 document.body.appendChild(root);
 const dim = root.querySelector(".fx-dim"), canvas = root.querySelector(".fx-canvas"), flash = root.querySelector(".fx-flash");
@@ -52,6 +52,12 @@ let clock = 0, last = 0, raf = 0;
 function spawn(mod, opts, delay = 0) { live.push({ mod, opts, start: clock + delay, fx: null }); run(); }
 function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
 function tick(now) {
+  if (reduced.matches) {
+    live.length = 0;
+    ctx.clearRect(0, 0, W, H);
+    raf = 0;
+    return;
+  }
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
   clearFrame(frame);
   for (let i = live.length - 1; i >= 0; i--) {
@@ -102,11 +108,21 @@ const rnd = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 10
 const floor = () => H - 4;
 
 /* ---------- 금액 등급별 연출. 각각 다음 연출까지 기다릴 시간(초)을 돌려준다. ---------- */
+const boost = root.querySelector(".boost");
+function boostMessage(ev) {
+  boost.textContent = ev.preview ? "이펙트 미리보기" : won(ev.amount) + " 후원 · 고마워요!";
+  boost.hidden = false;
+  setTimeout(() => { boost.hidden = true; }, 1900);
+}
+
 function small(r, seed) {
+  dimFor(.46, 1.55);
+  spawn(burst, { x: W / 2, y: H * .44, seed: seed + 2,
+    palette: ["#06415e", "#007da3", "#16c2e8", "#62f2dc", "#b2e85f", "#e6ffae", "#fff"] });
   const x = W * (0.3 + 0.4 * r()), y = H * 0.4;
   spawn(collect, { x, y, palette: GOLD, seed });
   spawn(coins, { x, y: floor(), seed: seed + 1, smoke: COIN_SMOKE }, 0.1);
-  return 1.2;
+  return 2.2;
 }
 function medium(r, seed) {
   spawn(confetti, { x: W / 2, y: floor(), seed });
@@ -143,6 +159,7 @@ function mega(r, seed, ev) {
   const span = Math.max(60, Math.min(132, W / 2 - 24));
   spawn(sonic, { x: W / 2, y: H * 0.55, span, seed });
   setTimeout(() => {
+    if (reduced.matches) return;
     doFlash();
     shake("shake-big");
     if (W / H > 1.3) spawn(impact, { x: W / 2, y: H * 0.55 - 12, seed });
@@ -166,7 +183,12 @@ function play(ev) {
   const seed = hash(String(ev.id ?? ev.amount)) % 100000, r = rnd(seed);
   ev.who = ev.mine ? (ev.name ? `${ev.name}님, 고마워요!` : "고마워요!") : `${ev.name ?? "익명의 후원자"}님`;
   ev.kicker = ev.amount >= TIERS.mega ? "MEGA 후원" : ev.amount >= TIERS.t4 ? "큰 후원 도착" : "후원 도착";
-  if (reduced) return calm(ev);
+  if (ev.preview) { ev.kicker = "이펙트 미리보기"; ev.who = "테스트"; }
+  if (ev.amount < TIERS.t3) {
+    boostMessage(ev);
+    if (reduced.matches) return 2;
+  }
+  if (reduced.matches) return calm(ev);
   if (ev.amount >= TIERS.mega) return mega(r, seed, ev);
   if (ev.amount >= TIERS.t4) return huge(r, seed, ev);
   if (ev.amount >= TIERS.t3) return large(r, seed, ev);
@@ -193,7 +215,7 @@ function celebrate(ev) {
   queue.push({ ...ev, amount });
   // 한꺼번에 많이 쌓이면(탭을 오래 가려 뒀다 돌아온 경우 등) 큰 것 위주로 남긴다
   if (queue.length > 4) {
-    queue.sort((a, b) => b.amount - a.amount);
+    queue.sort((a, b) => Number(!!b.mine) - Number(!!a.mine) || b.amount - a.amount);
     queue.length = 4;
   }
   next();
@@ -204,4 +226,4 @@ for (const ev of window.__kartFxQueue || []) celebrate(ev);
 window.__kartFxQueue = [];
 
 const q = new URLSearchParams(location.search);
-if (q.has("fx")) setTimeout(() => celebrate({ id: "test-" + Date.now(), name: q.get("name") || "테스트", amount: Number(q.get("fx")) || 50000 }), 1200);
+if (q.has("fx")) setTimeout(() => celebrate({ preview: true, id: "test-" + Date.now(), name: q.get("name") || "테스트", amount: Number(q.get("fx")) || 50000 }), 1200);

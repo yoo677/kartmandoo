@@ -143,7 +143,7 @@ a{color:inherit}
     <div class="demo" id="demo" hidden>미리보기 모드 · 서버에 연결되지 않았어요</div>
     <p class="eyebrow"><span class="live" aria-hidden="true"></span>기계공학 동아리 LTE-SM의 전기카트</p>
     <h1 class="display rv">카트를 만들기 위해서<br>여러분의 <span class="mark">도움</span>이 필요해요!!</h1>
-    <p class="lead fade">우리 동아리 6명이 직접 설계하고 조립하고 있는 전기카트 카트만두예요. 후원해 주시면 완성된 카트를 운동장에서 직접 타 볼 수 있어요.</p>
+    <p class="lead fade">우리 동아리 6명이 직접 설계하고 조립하고 있는 전기카트 카트만두예요. 100원부터 후원할 수 있고, 5,000원부터는 완성된 카트를 운동장에서 직접 타 볼 수 있어요.</p>
     <div class="hero-btns fade">
       <a class="btn dark" href="#how">후원하기</a>
       <a class="btn light" href="#board">실시간 순위 보기</a>
@@ -372,8 +372,11 @@ textarea.field{resize:vertical;min-height:110px;line-height:1.5}
 .acct-row{display:flex;gap:10px;flex-wrap:wrap}
 @media (max-width:720px){.how{grid-template-columns:minmax(0,1fr)}}
 .dform{display:grid;gap:10px;margin-top:14px}
-.presets{display:flex;gap:8px;flex-wrap:wrap}
-.presets button{font:inherit;font-size:14px;font-weight:600;height:36px;padding:0 14px;border-radius:99px;border:0;background:var(--sky);color:var(--blue2);cursor:pointer;transition:background .25s ease,transform .3s var(--ease)}
+.gift-info{margin:12px 0 0;padding:14px 16px;background:#102432;color:#e5f5ff;border-radius:16px;font-size:14px;line-height:1.55}
+.gift-info strong{display:block;font-size:17px;color:var(--lime);margin-bottom:4px}
+.gift-info strong::before,.boost::before{content:"";display:inline-block;width:24px;height:12px;margin-right:9px;background:conic-gradient(currentColor 25%,transparent 0 50%,currentColor 0 75%,transparent 0) 0 0/12px 12px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.presets button{font:inherit;font-size:14px;font-weight:600;height:44px;padding:0 2px;border-radius:14px;border:0;background:var(--sky);color:var(--blue2);cursor:pointer;transition:background .25s ease,transform .3s var(--ease)}
 .presets button:hover{background:#d6eefb}
 .presets button:active{transform:scale(.96)}
 .check{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--gray)}
@@ -388,7 +391,7 @@ textarea.field{resize:vertical;min-height:110px;line-height:1.5}
 .spin{width:36px;height:36px;margin:8px auto 16px;border-radius:50%;border:4px solid var(--sky);border-top-color:var(--blue);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes breathe{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.spin{animation:breathe 2s ease-in-out infinite!important}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none!important}}
 .wait-box .acct-row{justify-content:center;margin-top:16px}
 .done-amt{font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.03em;color:var(--blue2);margin:6px 0 20px}
 </style>
@@ -408,9 +411,10 @@ textarea.field{resize:vertical;min-height:110px;line-height:1.5}
       <div class="acct fade" id="donate" aria-live="polite">
         <div id="step-form">
           <h3 class="h3">후원 신청</h3>
+          <p class="gift-info" id="giftInfo"><strong><span id="minGift">100원</span>부터 함께 달려요</strong>입금이 확인되면 금액에 따라 축하 이펙트가 펼쳐져요. 100원에도 불꽃과 금빛 코인이 터져요!</p>
           <form class="dform" id="dForm">
             <input class="field" id="dName" maxlength="20" placeholder="이름 (순위표에 표시돼요)" autocomplete="off" required>
-            <input class="field" id="dAmount" inputmode="numeric" placeholder="금액 (원)" autocomplete="off" required>
+            <input class="field" id="dAmount" aria-label="후원 금액 (원)" aria-describedby="giftInfo dErr" inputmode="numeric" placeholder="금액 (원)" autocomplete="off" required>
             <div class="presets" id="presets"></div>
             <label class="check"><input type="checkbox" id="dAnon"> 순위표에 익명으로 표시</label>
             <p class="err" id="dErr" role="alert"></p>
@@ -508,6 +512,12 @@ textarea.field{resize:vertical;min-height:110px;line-height:1.5}
 @media (max-width:720px){.foot{padding:100px 0 40px}}
 /* 후원 축하 이펙트 (celebrate.js) */
 .fx-root{position:fixed;inset:0;z-index:90;pointer-events:none}
+.boost{position:absolute;z-index:1;top:28%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#102432;color:var(--lime);padding:12px 20px;font-size:clamp(15px,3vw,20px);font-weight:750;border-radius:99px;box-shadow:0 0 0 1px #b2e85f80,0 8px 32px #06172442}
+@media(prefers-reduced-motion:reduce){.boost{top:auto;bottom:calc(18px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:no-preference){
+  .boost:not([hidden]){animation:boost-in .35s var(--ease)}
+  @keyframes boost-in{from{opacity:0;transform:translate(-50%,14px) scale(.9)}}
+}
 .fx-root.locked{pointer-events:auto;cursor:wait}
 html.fx-lock,html.fx-lock body{overflow:hidden}
 .fx-dim{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 55%,#0d1a2b 0%,#05080d 70%);opacity:0;transition:opacity .45s ease}
@@ -527,7 +537,7 @@ html.fx-lock,html.fx-lock body{overflow:hidden}
 .fx-root.shake .fx-canvas{animation:fxshake .45s steps(9)}
 .fx-root.shake-big .fx-canvas{animation:fxshake 1s steps(18)}
 @keyframes fxshake{0%,100%{transform:none}10%{transform:translate(-6px,3px)}20%{transform:translate(5px,-4px)}30%{transform:translate(-4px,-2px)}40%{transform:translate(4px,3px)}50%{transform:translate(-3px,1px)}60%{transform:translate(2px,-2px)}70%{transform:translate(-2px,1px)}80%{transform:translate(1px,0)}}
-@media (prefers-reduced-motion:reduce){.fx-banner.show{animation:fxcalm 3s linear forwards!important}@keyframes fxcalm{0%,100%{opacity:0}10%,85%{opacity:1;transform:translate(-50%,-50%)}}}
+@media (prefers-reduced-motion:reduce){.fx-banner.show{opacity:1;transform:translate(-50%,-50%);background:#102432;padding:12px;border-radius:18px;white-space:normal;width:min(92%,460px);overflow-wrap:anywhere}}
 </style>
 <footer class="foot">
   <div class="col">

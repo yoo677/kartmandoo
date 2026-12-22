@@ -216,11 +216,11 @@ name(12자 이하, 비면 익명), body(1~150자), created_at, ip_hash.
 - **그리는 도구:** [pixelfx](https://github.com/patch-gg/pixelfx)(MIT). `src/core` 전체와 쓰는 이펙트 파일만 `docs/pixelfx/`로 복사했다. 받은 커밋은 `docs/pixelfx/UPSTREAM_COMMIT`. 빌드 도구 없이 ES 모듈로 바로 불러온다.
 - **쓰는 이펙트:** pickups/collect-burst, spawn/coin-drop, ui/confetti, explosions/firework-burst, explosions/firework-rocket, impacts/crit-hit, impacts/impact-frame, 그리고 이 프로젝트에서 새로 만든 **moves/sonic-dash**.
 - **sonic-dash:** 메가 전용 320×180 연출. 카트가 기를 모아 초승달 모양 음파를 쏘고(0.62초), 음파가 화면 가운데에 울리는 표식을 새기고(0.98초), 카트가 부르릉 떨다가 표식으로 돌진해(1.52초) 꽂히면(1.64초, `HIT`) 흰 별 모양 폭발, 화면을 가로지르는 충격파, 금빛 불꽃과 파편이 터지고, 3.2초에 카트가 오른쪽으로 빠져나간다. 4.4초에 끝난다. 특정 게임의 스킬을 베끼지 않은 오리지널 연출이다. `span` 옵션으로 카트 출발 거리를 화면 폭에 맞춘다. 수정하면 `celebrate.js`의 `HIT` 상수도 같게 맞춘다.
-- **등급 (`config.js`의 `fxTiers`, 기본 t2 5,000 / t3 9,000 / t4 20,000 / mega 50,000):** 미만은 반짝임과 동전, t2 꽃가루, t3 화면 어둡게(0.72)와 불꽃놀이와 배너, t4 더 어둡게(0.84)와 로켓 불꽃과 흔들림, mega는 6.6초 동안 잠금(클릭, 스크롤, 키 입력 차단)과 sonic-dash, 충돌 순간 흰 섬광과 임팩트 프레임(가로 화면에서만), 불꽃놀이와 대형 배너.
+- **등급 (`config.js`의 `fxTiers`, 기본 t2 5,000 / t3 9,000 / t4 20,000 / mega 50,000):** 100원부터 t2 미만은 불꽃과 금빛 코인, 감사 문구, t2 꽃가루, t3 화면 어둡게(0.72)와 불꽃놀이와 배너, t4 더 어둡게(0.84)와 로켓 불꽃과 흔들림, mega는 6.6초 동안 잠금(클릭, 스크롤, 키 입력 차단)과 sonic-dash, 충돌 순간 흰 섬광과 임팩트 프레임(가로 화면에서만), 불꽃놀이와 대형 배너.
 - **렌더링:** 화면 전체를 덮는 `<canvas>` 하나. 픽셀 하나를 `round(화면폭/320)`배(최소 2배)로 키워 화면 폭이 약 320픽셀이 되게 한다. 이펙트가 있을 때만 requestAnimationFrame이 돈다. pixelfx 이펙트는 어두운 배경용이라 t3 이상에서는 페이지 위에 어두운 막(`.fx-dim`)을 깐다.
 - **다른 사람 화면에 뜨는 방식:** 따로 실시간 채널을 두지 않았다. 원래 8초마다 부르던 `feed`에서 새로 확인된 후원(id 기준)을 찾아 `celebrate`를 부른다. 그래서 다른 사람 화면에는 최대 약 8초 늦게 뜬다. Supabase Realtime broadcast는 anon 키를 가진 누구나 가짜 메가 이벤트를 모든 사람에게 보낼 수 있어서 쓰지 않았다. feed는 서버가 확인한 입금만 돌려주므로 위조할 수 없다. Edge Function 호출 수도 전과 같다.
 - **중복 방지:** `celebrate`가 id를 기억한다. 내 후원은 확인 즉시(`mine: true`) 터지고, 이후 feed에 같은 id가 와도 다시 터지지 않는다. 첫 feed 로딩 때는 기존 후원을 터뜨리지 않는다(app.js의 `firstD`).
-- **대기열:** 한 번에 하나씩. 5건 넘게 쌓이면 금액 큰 순으로 4건만 남긴다. 탭이 가려져 있으면 보일 때 튼다.
+- **대기열:** 한 번에 하나씩. 5건 이상 쌓이면 본인 후원을 우선하고 금액이 큰 순으로 4건만 남긴다. 탭이 가려져 있으면 보일 때 튼다.
 - **접근성:** `prefers-reduced-motion`이면 캔버스 연출 없이 배너만, 메가도 잠그지 않는다.
 - **시험용:** `?fx=금액&name=이름`을 붙이면 그 브라우저에서만 터진다.
 - 로딩 순서: `app.js`(일반 스크립트)가 먼저 돈다. `celebrate.js`(모듈)가 아직 안 떴으면 `window.__kartFxQueue`에 쌓아 두고, 모듈이 뜨면 비운다.
@@ -321,7 +321,7 @@ name(12자 이하, 비면 익명), body(1~150자), created_at, ip_hash.
 |---|---|---|
 | `INGEST_TOKEN` | 필수 | 16자 이상. 태블릿용. IP 해시의 소금으로도 쓴다 |
 | `ADMIN_TOKEN` | 필수 | 16자 이상. 관리자 화면용 |
-| `MIN_AMOUNT` | 선택 | 기본 1000 |
+| `MIN_AMOUNT` | 선택 | 기본 100 |
 | `MAX_AMOUNT` | 선택 | 기본 1000000 |
 
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`는 Supabase가 자동으로 주입한다.

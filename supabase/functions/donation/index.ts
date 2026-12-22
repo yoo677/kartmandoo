@@ -8,7 +8,7 @@ import { corsHeaders, ipHash, json, serviceClient } from "../_shared/http.ts";
 import { normalizeName } from "../_shared/match.ts";
 import { matchDonation } from "../_shared/matching.ts";
 
-const MIN_AMOUNT = Number(Deno.env.get("MIN_AMOUNT") ?? "1000");
+const MIN_AMOUNT = Number(Deno.env.get("MIN_AMOUNT") ?? "100");
 const MAX_AMOUNT = Number(Deno.env.get("MAX_AMOUNT") ?? "1000000");
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
