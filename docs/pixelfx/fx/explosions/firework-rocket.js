@@ -1,7 +1,7 @@
 // The flare, the twinkling glitter and the crackle are adapted from Sprite Fusion's open-source sparkle
 // (https://www.spritefusion.com/pixel-art-vfx/sparkle), MIT License, Copyright (c) 2026 Hugo Duprez.
 import { Particles, Lights, P, Rng, fit, sparkle, clamp, ease, TAU, WHITE, hex, mix } from "../../core/index.js";
-import { cull } from "./_lib.js";
+import { cull } from "./lib.js";
 
 export const meta = {
   name: "Firework rocket",

@@ -1,7 +1,7 @@
 // The pop (a white flash, a ring snapping out, star sparks with short trails) follows Sprite Fusion's
 // open-source pickup (https://www.spritefusion.com/pixel-art-vfx/pickup), MIT License, Copyright (c) 2026 Hugo Duprez.
 import { Lights, Rng, fit, clamp, ease, TAU, WHITE } from "../../core/index.js";
-import { glint } from "./_lib.js";
+import { glint } from "./lib.js";
 
 export const meta = {
   name: "Collect burst",

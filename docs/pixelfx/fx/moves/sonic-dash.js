@@ -1,7 +1,7 @@
-// Kartmandu's mega-donation showpiece. The hit star and broken ring come from impacts/_lib.js, which adapts
+// Kartmandu's mega-donation showpiece. The hit star and broken ring come from impacts/lib.js, which adapts
 // Sprite Fusion's open-source impact (https://www.spritefusion.com/pixel-art-vfx/impact), MIT License, Copyright (c) 2026 Hugo Duprez.
 import { Particles, Bits, Lights, P, B, Rng, fit, hex, clamp, lerp, seg, smooth, bump, ease, TAU, WHITE } from "../../core/index.js";
-import { spikes, star, brokenRing } from "../impacts/_lib.js";
+import { spikes, star, brokenRing } from "../impacts/lib.js";
 
 export const meta = {
   name: "Sonic dash",
