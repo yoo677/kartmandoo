@@ -35,6 +35,45 @@
     return data;
   }
 
+  // 익명 후원자의 이름 표시. 기본은 별명이고, 별명을 누르면 같은 사람의 후원이 모두 실제 이름으로 바뀐다.
+  // 이 화면의 표시만 바뀐다. 서버에 저장하지 않으므로 순위표에는 계속 별명이 나온다.
+  const revealed = new Set(); // 실제 이름으로 보고 있는 별명
+  let revealAll = false;
+  let aliasCells = [];
+  // 입금 확인 전이면 별명이 아직 없다. 입금과 맞춰 봐야 하므로 실제 이름을 보여 준다.
+  const hasAlias = (d) => d.anonymous && d.alias && d.status === "confirmed";
+  const shownName = (d) => (hasAlias(d) && !revealed.has(d.alias) ? d.alias : d.donor_name);
+  function paintNames() {
+    for (const { d, btn, note } of aliasCells) {
+      const real = revealed.has(d.alias);
+      btn.textContent = shownName(d);
+      btn.title = real ? "별명으로 보기" : "실제 이름으로 보기";
+      btn.setAttribute("aria-pressed", String(real));
+      note.textContent = real ? ` 익명 · ${d.alias}` : " 익명";
+    }
+    $("reveal-all").textContent = revealAll ? "익명 모두 별명으로 보기" : "익명 모두 실제 이름으로 보기";
+    $("reveal-all").setAttribute("aria-pressed", String(revealAll));
+  }
+  function nameCell(d) {
+    if (!hasAlias(d)) return d.donor_name + (d.anonymous ? " (익명 신청)" : "");
+    if (revealAll) revealed.add(d.alias);
+    const box = el("span"), btn = el("button", null, "small"), note = el("span", null, "sub");
+    btn.onclick = () => {
+      if (!revealed.delete(d.alias)) revealed.add(d.alias);
+      revealAll = aliasCells.every((c) => revealed.has(c.d.alias));
+      paintNames();
+    };
+    box.append(btn, note);
+    aliasCells.push({ d, btn, note });
+    return box;
+  }
+  $("reveal-all").onclick = () => {
+    revealAll = !revealAll;
+    revealed.clear();
+    if (revealAll) for (const c of aliasCells) revealed.add(c.d.alias);
+    paintNames();
+  };
+
   async function load() {
     const { donations, deposits, failed_notifications, messages } = await api({ action: "overview" });
     const confirmed = donations.filter((d) => d.status === "confirmed");
@@ -74,21 +113,22 @@
     }));
 
     const depositOf = new Map(deposits.filter((d) => d.donation_id).map((d) => [d.donation_id, d]));
+    aliasCells = [];
     $("donations").replaceChildren(...donations.map((d) => {
       const tag = d.status === "confirmed" ? el("span", "확인", "tag ok") : el("span", "대기", "tag wait");
       let action = "";
       const dep = depositOf.get(d.id);
       if (dep) {
         action = el("button", "연결 해제", "small");
-        action.onclick = () => confirm(`${d.donor_name} ${won(d.amount)}의 입금 연결을 해제할까?`) && act({ action: "release", deposit_id: dep.id }, true);
+        action.onclick = () => confirm(`${shownName(d)} ${won(d.amount)}의 입금 연결을 해제할까?`) && act({ action: "release", deposit_id: dep.id }, true);
       } else if (d.status === "pending") {
         action = el("button", "삭제", "small");
         action.onclick = () => confirm(`${d.donor_name} ${won(d.amount)} 신청을 삭제할까?`) && act({ action: "delete_donation", donation_id: d.id }, true);
       }
-      const name = d.donor_name + (d.anonymous ? " (익명 표시)" : "");
       const sent = d.status === "confirmed" ? "" : d.claimed_at ? `누름 ${time(d.checked_at ?? d.claimed_at)}` : "안 누름";
-      return row([time(d.created_at), name, won(d.amount), tag, sent, action]);
+      return row([time(d.created_at), nameCell(d), won(d.amount), tag, sent, action]);
     }));
+    paintNames();
 
     $("messages").replaceChildren(...messages.map((m) => {
       const del = el("button", "삭제", "small");

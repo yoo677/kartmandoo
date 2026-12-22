@@ -3,7 +3,7 @@
 //
 // app.js가 부르는 법: window.KartFx.celebrate({ id, name, amount, mine })
 //   id     같은 후원을 두 번 터뜨리지 않으려고 쓴다
-//   name   null이면 익명
+//   name   익명 후원이면 별명. 별명이 없으면 null
 //   mine   내 후원이면 true (문구만 다르다)
 // 시험: 주소 끝에 ?fx=50000 (&name=홍길동) 을 붙이면 그 화면에서만 터진다. 서버에는 아무것도 보내지 않는다.
 

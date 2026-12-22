@@ -91,7 +91,7 @@
   - `admin`: `ADMIN_TOKEN`. 헤더 `x-admin-token`.
   - 토큰 비교는 상수 시간으로 한다(`safeEqual`). 토큰은 16자 이상이어야 한다.
 - **DB 보안:** 네 테이블 모두 RLS를 켜고 정책을 두지 않았다. anon 키로는 아무것도 못 한다. 모든 접근은 service role을 쓰는 Edge Function을 거친다.
-- **공개되는 정보:** 입금이 확인된 후원의 이름과 금액, 응원 글. 익명 후원은 이름을 빼고 돌려준다. 대기 중인 신청은 공개되지 않는다.
+- **공개되는 정보:** 입금이 확인된 후원의 이름과 금액, 응원 글. 익명 후원은 이름 대신 별명을 돌려준다. 대기 중인 신청은 공개되지 않는다.
 
 ## 5. 파일 구조와 역할
 
@@ -114,7 +114,8 @@ kartmandoo/
 │   ├── migrations/
 │   │   ├── 20261219000000_init.sql  ← donations, deposits, raw_notifications, RPC 2개
 │   │   ├── 20261220000000_site.sql  ← 익명, 송금 완료 시각, messages 테이블
-│   │   └── 20261220010000_grants.sql ← service_role 권한 명시, anon 권한 회수
+│   │   ├── 20261220010000_grants.sql ← service_role 권한 명시, anon 권한 회수
+│   │   └── 20261222000000_alias.sql ← 익명 별명 열과 트리거
 │   └── functions/
 │       ├── _shared/
 │       │   ├── match.ts      ← 순수 연결 규칙 (외부 의존성 없음, Node 테스트 가능)
@@ -138,7 +139,8 @@ kartmandoo/
 | donor_name text (1~20자) | 순위표에 표시할 이름 |
 | amount integer | 서버 함수는 기본 1,000 ~ 1,000,000으로 검사한다 |
 | status | 'pending' / 'confirmed' |
-| anonymous boolean | true면 공개 API가 이름을 돌려주지 않는다 |
+| anonymous boolean | true면 공개 API가 이름 대신 alias를 돌려준다 |
+| alias text | 익명 후원의 별명(`질주하는 수달`). 입금이 확인될 때 트리거 `donations_set_alias`가 붙인다. 정규화한 이름이 같으면 같은 별명, 다르면 다른 별명 |
 | claimed_at | 송금 완료를 처음 누른 시각. null이면 아직 안 누른 것 |
 | checked_at | 후원자 화면이 마지막으로 check를 부른 시각 |
 | ip_hash | 도배 방지용. IP 원문은 저장하지 않는다 |
@@ -202,13 +204,14 @@ name(12자 이하, 비면 익명), body(1~150자), created_at, ip_hash.
 - checking은 3초 간격으로 `check`를 부르고 기본 120초 뒤 멈춘다. 그 뒤에는 다시 확인 버튼을 보여 준다.
 - 응원 글 목록은 높이 560px(화면이 낮으면 화면의 70%)에서 멈추고 그 안에서 스크롤된다. feed를 다시 불러와도 글이 바뀌지 않았으면 다시 그리지 않고, 바뀌었으면 읽던 스크롤 위치를 지킨다.
 - 사진 칸 높이는 `aspect-ratio` 대신 `padding-top`으로 잡는다. 사용자의 아이패드(구형 사파리)에서 사진이 안 보여서 바꿨다. `inset`도 같은 이유로 쓰지 않는다.
-- 순위표는 이름으로 합산한다. **동명이인은 한 사람으로 합쳐진다.** 익명 후원은 건마다 따로 센다.
+- 순위표는 이름으로 합산한다. **동명이인은 한 사람으로 합쳐진다.** 익명 후원은 별명으로 합산하고, 같은 사람의 실명 후원과는 합치지 않는다(합치면 누구인지 드러난다).
 - **미리보기 모드:** `functionsUrl`이 비어 있으면 서버 없이 돈다. 송금 완료를 누르면 몇 초 뒤 확인된 것처럼 넘어간다. 데이터는 탭 메모리에만 있다.
 - `accountNumber`가 비어 있으면 신청 버튼이 꺼진다(미리보기 모드에서는 예시 번호를 쓴다).
 - 서버에서 온 값은 `esc()`로 이스케이프해서 넣는다.
 
 ### 7.5 관리자 화면
 - 요약 카드, 연결 안 된 입금(신청에 연결하거나 새 후원으로 등록), 신청 목록(송금 완료 여부, 연결 해제, 대기 신청 삭제), 입금 직접 추가, 응원 글 삭제, 해석하지 못한 알림, 알림 문구 테스트.
+- 익명 후원은 별명으로 나오고, 누르면 실제 이름으로 바뀐다(한 명씩 또는 전체). 화면 표시만 바뀌며 저장하지 않는다.
 - 사용자 입력값은 모두 `textContent`로 넣는다.
 
 ### 7.6 후원 축하 이펙트 (`docs/celebrate.js`, 2026-12-20 추가)
@@ -263,6 +266,7 @@ name(12자 이하, 비면 익명), body(1~150자), created_at, ip_hash.
   - 로컬 Supabase로 창 두 개 시험: 후원자 화면은 송금 완료 3초 뒤 메가 연출과 잠금, 다른 사람 화면은 4.3초 뒤 같은 연출과 토스트와 잠금, 7초 뒤 잠금 해제, 다음 feed에서 다시 터지지 않음
 
 ### 아직 안 됨 / 사용자가 직접 해야 함
+- [ ] 익명 별명(2026-12-22) 서버 반영: `db push`를 먼저, 그다음 `donation` 함수 배포
 - [ ] 순위별 보상(`docs/config.js`의 `rankRewards`)이 비어 있다
 - [ ] 동아리원 실명과 팀장 Teams 주소가 페이지에 공개된다. 본인들 동의 확인
 
@@ -303,7 +307,7 @@ name(12자 이하, 비면 익명), body(1~150자), created_at, ip_hash.
 |---|---|---|
 | donation | `{action:"create", name, amount, anonymous}` | `{id, donor_name, amount}`. 오류는 400, 도배는 429 |
 | donation | `{action:"check", id}` | `{status:"pending"\|"confirmed"}`. 부를 때마다 `checked_at` 갱신 |
-| donation | `{action:"feed"}` | `{donations:[{id, name\|null, amount, at}], messages:[{id, name, text, at}]}`. 확인된 후원 최대 1000건, 글 300개 |
+| donation | `{action:"feed"}` | `{donations:[{id, name\|null, anonymous, amount, at}], messages:[{id, name, text, at}]}`. 확인된 후원 최대 1000건, 글 300개 |
 | donation | `{action:"post_message", name, text}` | `{ok}`. 도배는 429 |
 | ingest | 헤더 `x-ingest-token` 또는 `?token=`, 본문 알림 | `{ok, parsed, deposit_id, matched_donation}` 또는 `{ok, duplicate:true}` |
 | admin | `{action:"overview"}` | `{donations, deposits, failed_notifications, messages}` |

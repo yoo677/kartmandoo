@@ -26,6 +26,13 @@
 
   // 미리보기 모드: 서버 없이 화면만 확인한다. 데이터는 이 탭의 메모리에만 있고, 송금 완료를 누르면 몇 초 뒤 확인된 것처럼 넘어간다.
   const demo = { donations: [], messages: [], pending: new Map(), n: 0 };
+  const demoAliases = ["질주하는 수달", "응원하는 펭귄", "조립하는 고양이", "탐험하는 거북이", "노래하는 고래"];
+  const demoAlias = new Map(); // 실제 이름 → 별명
+  const aliasFor = (name) => {
+    const n = demoAlias.size;
+    if (!demoAlias.has(name)) demoAlias.set(name, demoAliases[n % 5] + (n < 5 ? "" : ` ${n}`));
+    return demoAlias.get(name);
+  };
   async function demoApi(body) {
     const now = new Date().toISOString();
     if (body.action === "create") {
@@ -38,7 +45,7 @@
       if (!d) throw new Error("신청을 찾을 수 없어요.");
       if (++d.checks < 2) return { status: "pending" };
       demo.pending.delete(d.id);
-      demo.donations.unshift({ id: d.id, name: d.anonymous ? null : d.donor_name, amount: d.amount, at: now });
+      demo.donations.unshift({ id: d.id, name: d.anonymous ? aliasFor(d.donor_name) : d.donor_name, anonymous: d.anonymous, amount: d.amount, at: now });
       return { status: "confirmed" };
     }
     if (body.action === "post_message") {
@@ -196,12 +203,13 @@
     $("car").style.left = `clamp(23px, ${p * 100}%, calc(100% - 40px))`;
     $("remain").textContent = total >= cfg.goal ? "목표 달성! 고마워요" : `${won(cfg.goal - total)} 남았어요`;
 
-    // 익명 후원은 서버가 이름을 주지 않는다(name: null). 한 건씩 따로 센다.
-    const keyOf = (d) => (d.name == null ? "a:" + d.id : "n:" + d.name.trim());
+    // 익명 후원은 서버가 실제 이름 대신 사람마다 다른 별명을 준다. 별명과 똑같은 이름을 적은 실명 후원과는 합치지 않는다.
+    // 별명이 없으면(name: null) 한 건씩 따로 센다.
+    const keyOf = (d) => (d.name == null ? "x:" + d.id : (d.anonymous ? "a:" : "n:") + d.name.trim());
     const m = new Map();
     for (const d of list) {
       const key = keyOf(d);
-      const c = m.get(key) || { key, name: d.name == null ? "익명의 후원자" : d.name.trim(), amount: 0, count: 0, last: 0 };
+      const c = m.get(key) || { key, name: d.name == null ? "익명의 후원자" : d.name.trim(), anonymous: !!d.anonymous, amount: 0, count: 0, last: 0 };
       c.amount += Number(d.amount) || 0; c.count++; c.last = Math.max(c.last, Date.parse(d.at)); m.set(key, c);
     }
     const people = [...m.values()];
@@ -248,7 +256,7 @@
     for (let i = 0; i < 10; i++) {
       const r = ranks[i];
       rows += r
-        ? `<tr class="r${i + 1} ${newKeys.has(r.key) ? "hit" : ""}"><td><span class="rk">${i + 1}</span></td><td class="nm">${esc(r.name)}${r.count > 1 ? `<small>${r.count}회</small>` : ""}</td><td class="am num">${won(r.amount)}</td></tr>`
+        ? `<tr class="r${i + 1} ${newKeys.has(r.key) ? "hit" : ""}"><td><span class="rk">${i + 1}</span></td><td class="nm">${esc(r.name)}${r.anonymous ? "<small>익명</small>" : ""}${r.count > 1 ? `<small>${r.count}회</small>` : ""}</td><td class="am num">${won(r.amount)}</td></tr>`
         : `<tr class="empty"><td><span class="rk">${i + 1}</span></td><td class="nm">-</td><td></td></tr>`;
     }
     $("rankBody").innerHTML = rows;

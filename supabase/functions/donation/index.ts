@@ -3,7 +3,7 @@
 //  POST { action: "check", id }                        → { status: "pending" | "confirmed" }
 //  POST { action: "feed" }                             → { donations, messages }  순위표와 응원 게시판용
 //  POST { action: "post_message", name, text }         → { ok }
-// feed는 입금이 확인된 후원만 돌려준다. 익명 후원은 이름을 빼고 돌려준다.
+// feed는 입금이 확인된 후원만 돌려준다. 익명 후원은 실제 이름 대신 별명을 돌려준다.
 import { corsHeaders, ipHash, json, serviceClient } from "../_shared/http.ts";
 import { normalizeName } from "../_shared/match.ts";
 import { matchDonation } from "../_shared/matching.ts";
@@ -45,14 +45,14 @@ Deno.serve(async (req) => {
   try {
     if (body.action === "feed") {
       const [donations, messages] = await Promise.all([
-        db.from("donations").select("id, donor_name, amount, anonymous, confirmed_at")
+        db.from("donations").select("id, donor_name, amount, anonymous, alias, confirmed_at")
           .eq("status", "confirmed").order("confirmed_at", { ascending: false }).limit(1000),
         db.from("messages").select("id, name, body, created_at").order("created_at", { ascending: false }).limit(300),
       ]);
       if (donations.error) throw donations.error;
       if (messages.error) throw messages.error;
       return json({
-        donations: donations.data.map((d) => ({ id: d.id, name: d.anonymous ? null : d.donor_name, amount: d.amount, at: d.confirmed_at })),
+        donations: donations.data.map((d) => ({ id: d.id, name: d.anonymous ? d.alias : d.donor_name, anonymous: d.anonymous, amount: d.amount, at: d.confirmed_at })),
         messages: messages.data.map((m) => ({ id: m.id, name: m.name, text: m.body, at: m.created_at })),
       });
     }

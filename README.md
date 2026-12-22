@@ -72,6 +72,13 @@ npx supabase functions deploy donation ingest admin --no-verify-jwt
 
 선택 설정: `npx supabase secrets set MIN_AMOUNT=100 MAX_AMOUNT=1000000` (기본값이 이 값이다). 기존 MIN_AMOUNT=1000 설정이 있으면 100으로 변경하거나 제거한다. donation 함수를 먼저 반영하고 docs/config.js의 minAmount와 일치하는지 확인한다.
 
+익명 별명 기능을 이미 운영 중인 서버에 반영할 때는 **`db push`를 먼저** 하고 함수를 배포한다. 순서가 바뀌면 `donation` 함수가 아직 없는 `alias` 열을 읽어 순위표가 오류를 낸다.
+
+```bash
+npx supabase db push
+npx supabase functions deploy donation --no-verify-jwt
+```
+
 ### 2. 웹페이지
 
 1. `docs/config.js`에서 `functionsUrl`을 `https://<프로젝트 ref>.supabase.co/functions/v1`로 바꾸고 `accountNumber`를 채운다. 순위별 보상(`rankRewards`)도 여기서 채운다. 금액 범위는 서버 설정과 같게 둔다.
@@ -135,7 +142,7 @@ npx supabase functions deploy donation ingest admin --no-verify-jwt
 - **태블릿이 꺼져 있던 동안의 입금.** 후원자 화면은 2분간 확인하다가 아직 확인되지 않았다고 보여 준다. 관리자가 **입금 직접 추가**로 넣으면, 후원자가 **다시 확인**을 눌렀을 때 완료로 넘어간다.
 - **잘못 연결된 경우.** 신청 목록의 **연결 해제**로 되돌린다. 송금 완료를 누른 사람이 실제로는 안 보냈는데 다른 사람 돈이 그 사람에게 붙는 경우가 생길 수 있다. 모금액 합계는 맞지만 이름이 틀리므로, 거래내역과 순위표를 가끔 대조한다.
 - **응원 게시판.** 관리자 화면에서 글을 지울 수 있다. 같은 IP에서 1분에 5개, 전체 1분에 30개까지만 받는다.
-- **익명 후원.** 이름은 DB에 저장되지만 공개 API는 익명 후원의 이름을 돌려주지 않는다. 관리자 화면에서만 보인다.
+- **익명 후원.** 입금이 확인되면 `질주하는 수달` 같은 랜덤 별명이 붙고, 순위표에는 별명이 나온다. 적은 이름이 같으면 같은 별명으로 합산하고, 이름이 다르면 별명도 다르다. 이름은 DB에 저장되지만 공개 API는 돌려주지 않는다. 관리자 화면의 신청 목록에서 별명을 누르면 실제 이름으로 바뀐다. 관리자 화면의 표시만 바뀌고 순위표는 그대로다.
 - 공개 API는 입금이 확인된 후원의 이름과 금액, 응원 글만 돌려준다. 대기 중인 신청은 신청 번호(브라우저에 저장된 값)를 아는 사람만 상태를 조회한다. DB 테이블은 RLS로 막혀 있어서 Edge Function을 거쳐야만 읽고 쓸 수 있다.
 - `ADMIN_TOKEN`, `INGEST_TOKEN`은 저장소에 커밋하지 않는다. 유출되면 `npx supabase secrets set`으로 바꾸고 MacroDroid 설정도 고친다.
 
