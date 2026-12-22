@@ -167,6 +167,49 @@ a{color:inherit}
     </div>
   </div>
 </header>
+<section class="build" aria-label="카트만두 제작 일지">
+  <div class="build-stage col">
+    <div class="build-head"><b>카트만두 제작 일지</b><a href="#board">순위로 건너뛰기 ↓</a></div>
+    <div class="frames">
+      <article class="frame">
+        <div><span>01 / 07</span><h2>아이디어가 움직이는 순간</h2><p>6명의 동아리원이 직접 설계하고 조립하는 전기카트, 카트만두.</p></div>
+        <img class="main-shot" src="activity/00.jpg" alt="작업대 위 프레임과 노트북을 함께 살펴보는 팀원들" decoding="async" loading="lazy">
+        <img class="detail-shot" src="activity/01.jpg" alt="두 팀원이 세워 든 알루미늄 프레임" decoding="async" loading="lazy">
+      </article>
+      <article class="frame">
+        <div><span>02 / 07</span><h2>카트의 뼈대를 세우다</h2><p>길게 뻗은 프레임 위에 핸들이 들어갈 자리를 잡았어요.</p></div>
+        <img class="main-shot" src="activity/10.jpg" alt="작업대에 걸쳐 놓은 차체를 양쪽에서 조립하는 모습" decoding="async" loading="lazy">
+        <img class="detail-shot" src="activity/02.jpg" alt="프레임 앞에서 엄지를 들어 보이는 팀원들" decoding="async" loading="lazy">
+      </article>
+      <article class="frame">
+        <div><span>03 / 07</span><h2>의자 하나도 직접</h2><p>의자 뒷면에 고정할 위치를 표시하고 공구를 준비해요.</p></div>
+        <img class="main-shot" src="activity/03.jpg" alt="의자 뒷면의 금속판을 따라 연필로 표시하는 모습" decoding="async" loading="lazy">
+        <img class="detail-shot" src="activity/04.jpg" alt="탁상 드릴 옆에서 검은 의자를 잡는 모습" decoding="async" loading="lazy">
+      </article>
+      <article class="frame">
+        <div><span>04 / 07</span><h2>핸들 뒤의 풍경</h2><p>위에서는 잘 안 보이는 곳까지, 몸을 낮춰 살펴봐요.</p></div>
+        <img class="main-shot" src="activity/07.jpg" alt="핸들 주위에 모여 조향 장치를 살펴보는 팀원들" decoding="async" loading="lazy">
+        <img class="detail-shot" src="activity/06.jpg" alt="프레임 아래로 몸을 숙여 부품을 확인하는 모습" decoding="async" loading="lazy">
+      </article>
+      <article class="frame">
+        <div><span>05 / 07</span><h2>바퀴를 달 시간</h2><p>옆에서 한 번, 위에서 한 번. 바퀴가 어떻게 붙는지 보이시나요?</p></div>
+        <img class="main-shot" src="activity/05.jpg" alt="차체 옆에서 바퀴와 축을 조립하는 팀원" decoding="async" loading="lazy">
+        <img class="detail-shot" src="activity/11.jpg" alt="위에서 내려다본 앞바퀴와 조향 장치" decoding="async" loading="lazy">
+      </article>
+      <article class="frame">
+        <div><span>06 / 07</span><h2>작업대에서 바닥으로</h2><p>네 바퀴가 닿을 자리를 따라 카트의 윤곽이 드러나요.</p></div>
+        <img class="main-shot" src="activity/09.jpg" alt="차체 정면에서 바라본 양쪽 바퀴와 작업 중인 팀원" decoding="async" loading="lazy">
+        <img class="detail-shot" src="activity/08.jpg" alt="바닥에 내려놓은 프레임 옆에 놓인 바퀴 모듈" decoding="async" loading="lazy">
+      </article>
+      <article class="frame">
+        <div><span>07 / 07</span><h2>함께라면 출발은 더 가까이</h2><p>여러분의 응원이 카트만두의 다음 주행을 움직입니다.</p></div>
+        <img class="main-shot" src="activity/12.jpg" alt="운전석에 앉아 핸들 너머로 바라본 작업실" decoding="async" loading="lazy">
+        <img class="detail-shot" src="activity/13.jpg" alt="검은 의자와 네 바퀴를 갖춘 카트의 전경" decoding="async" loading="lazy">
+      </article>
+    </div>
+    <div class="build-track" aria-hidden="true"></div>
+  </div>
+</section>
 <style>
 .board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr) minmax(0,1fr);gap:20px;align-items:stretch;grid-template-areas:"rank photo reward"}
 .rank{grid-area:rank}
@@ -515,33 +558,41 @@ html.fx-lock,html.fx-lock body{overflow:hidden}
 @media (max-width:1100px){.brand-emblem{display:none}}
 @media (max-width:720px){.brand-loop{height:300px;top:100px}}
 
-.kt-story{position:relative;height:230vh;margin:clamp(40px,6vw,80px) clamp(8px,1.2vw,16px) 0;border-radius:clamp(28px,4vw,48px);overflow:clip;background:#11151c;color:#fff}
-.kt-story__stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(circle at 80% 20%,#203d50,#11151c 62%)}
-.kt-story__photo{position:absolute;right:5%;top:calc(var(--nav-h) + 4%);bottom:8%;width:52%;overflow:hidden;border-radius:24px;transform:translate3d(var(--shot-x,28vw),0,0) scale(var(--shot-s,.94));box-shadow:0 24px 70px rgba(0,0,0,.35)}
-.kt-story__photo img{width:100%;height:100%;object-fit:cover;object-position:center}
-.kt-story__photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,21,28,.65),transparent 55%);pointer-events:none}
-.kt-story__copy{position:absolute;z-index:1;left:8%;top:50%;width:33%;height:240px;transform:translateY(-50%)}
-.kt-story__step{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
-.kt-story__step:first-child{opacity:var(--step-one,1);transform:translate3d(0,var(--step-one-y,0px),0)}
-.kt-story__step:last-child{opacity:var(--step-two,0);transform:translate3d(0,var(--step-two-y,60px),0)}
-.kt-story__kicker{color:#b2e85f;font-size:13px;font-weight:700;letter-spacing:.04em}
-.kt-story h2{font-size:clamp(32px,4.8vw,60px);line-height:1.08;letter-spacing:-.045em;margin:16px 0;text-wrap:balance}
-.kt-story p{font-size:clamp(15px,1.5vw,18px);line-height:1.6;color:#d4dce2;margin:0}
-.kt-story__dots{position:absolute;z-index:1;left:8%;bottom:7%;display:flex;gap:6px}
-.kt-story__dots i{width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
-.kt-story__dots i::after{content:"";display:block;height:100%;background:#b2e85f;transform-origin:left;transform:scaleX(var(--dot,0))}
-.kt-story__dots i:first-child{--dot:var(--dot-one,0)}.kt-story__dots i:last-child{--dot:var(--dot-two,0)}
-@media (max-width:720px){.kt-story__photo{right:7%;left:7%;width:auto;top:calc(var(--nav-h) + 12px);bottom:auto;height:46%}.kt-story__copy{left:8%;top:auto;bottom:9%;width:84%;height:32%;transform:none}.kt-story h2{font-size:clamp(28px,7vw,42px);margin:10px 0}.kt-story p{font-size:14px}.kt-story__dots{bottom:5%}}
+.build{background:#10191f;color:white;--accent:#b2e85f}
+.build-stage{padding:calc(var(--nav-h) + 24px) 0 42px}
+.build-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;font-size:15px}
+.build-head b::before{content:"";display:inline-block;width:24px;height:12px;margin-right:10px;background:conic-gradient(var(--accent) 25%,transparent 0 50%,var(--accent) 0 75%,transparent 0) 0 0/12px 12px}
+.build-head a{color:#c8d4db;font-size:14px;text-decoration:none;padding:8px 0}
+.frame{display:grid;grid-template-columns:32% 63%;gap:20px 5%;align-items:center;margin-bottom:54px}
+.frame span{color:var(--accent);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.1em}
+.frame h2{font-size:clamp(28px,3.2vw,46px);letter-spacing:-.045em;line-height:1.16;margin:10px 0;text-wrap:balance}
+.frame p{color:#c0ced7;font-size:clamp(15px,1.3vw,18px);margin:0}
+.frame img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px}
+.main-shot{grid-area:1/2/3/3}
+.detail-shot{max-width:78%}
+@media(max-width:760px){
+  .build-stage{max-width:490px}
+  .build-head{font-size:14px;margin-bottom:14px}
+  .build-head a{font-size:12px}
+  .frame{grid-template-columns:53% 43%;gap:20px 4%}
+  .main-shot{grid-area:1/1/2/3}
+  .detail-shot{max-width:none}
+  .frame img{border-radius:12px}
+  .frame h2{font-size:clamp(20px,5.8vw,28px)}
+  .frame p,.frame span{font-size:13px}
+}
+.build.pinned{height:490vh;height:490svh}
+@media(min-width:761px){.pinned .build-stage{max-width:max(700px,calc((100svh - 210px)*2.1))}}
+.pinned .build-stage{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--nav-h) + 18px) 0 22px}
+.pinned .frames{display:grid;overflow:hidden}
+.pinned .frame{grid-area:1/1;margin:0;opacity:0;pointer-events:none}
+.pinned .build-track{margin-top:26px;height:3px;background:#ffffff29}
+.pinned .build-track::after{content:"";display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(var(--progress))}
 /* 모션 축소: 스크롤 연동을 모두 끄고 같은 내용을 평범한 세로 배치로 보여 준다 */
 @media (prefers-reduced-motion:reduce){
   .brand-loop{transform:translateX(-50%) rotate(-8deg)}.brand-emblem{transform:rotate(-10deg)}.brand-emblem-alt{transform:rotate(168deg) scale(.72)}
   #supportGarage svg{transform:none!important;opacity:1!important}
-  .kt-story{height:auto}
-  .kt-story__stage{position:relative;height:auto;display:flex;flex-direction:column;padding:32px 6% 48px}
-  .kt-story__photo{position:relative;inset:auto;width:100%;height:50vh;min-height:240px;transform:none!important}
-  .kt-story__copy{position:relative;inset:auto;width:auto;height:auto;transform:none}
-  .kt-story__step{position:relative;inset:auto;opacity:1!important;transform:none!important;padding-top:32px}
-  .kt-story__dots{display:none}
+
 }
 </style>
 <script>
@@ -558,19 +609,43 @@ html.fx-lock,html.fx-lock body{overflow:hidden}
   const big=document.querySelector('.foot .big');
   if(big){const mark=node('span','logo brand-footer');mark.setAttribute('aria-hidden','true');mark.innerHTML='<i></i>';big.prepend(mark)}
 
-  const story=node('section','kt-story');story.setAttribute('aria-label','카트만두 이야기');
-  const stage=node('div','kt-story__stage',story);
-  const photo=node('div','kt-story__photo',stage);
-  const img=node('img','',photo);img.src='photo-wide.jpg';img.alt='카트만두 전기카트';img.decoding='async';
-  const copy=node('div','kt-story__copy',stage);
-  [['01 / MADE BY US','아이디어가 움직이는 순간','6명의 동아리원이 직접 설계하고 조립하는 전기카트, 카트만두.'],['02 / TOGETHER','함께라면 출발은 더 가까이','여러분의 응원이 카트만두의 다음 주행을 움직입니다.']].forEach(([k,h,p])=>{const step=node('div','kt-story__step',copy);node('span','kt-story__kicker',step,k);node('h2','',step,h);node('p','',step,p)});
-  const dots=node('div','kt-story__dots',stage);dots.setAttribute('aria-hidden','true');node('i','',dots);node('i','',dots);
-  hero.insertAdjacentElement('afterend',story);
+  const story = document.querySelector('.build');
+  const stage = story.querySelector('.build-stage');
+  const frames = story.querySelectorAll('.frame');
+  const stack = stage.querySelector('.frames');
+
+  function layoutGallery() {
+    story.classList.toggle('pinned', !reduce.matches);
+    if (stage.scrollHeight > stage.clientHeight + 1 || stack.scrollHeight > stack.clientHeight + 1) {
+      story.classList.remove('pinned');
+    }
+    if (!story.classList.contains('pinned')) {
+      frames.forEach(frame => {
+        frame.style.removeProperty('opacity');
+        frame.style.removeProperty('transform');
+      });
+      stage.style.removeProperty('--progress');
+    }
+    first = true;
+    schedule();
+  }
+
+  function showGallery(progress) {
+    if (!story.classList.contains('pinned')) return;
+    const current = progress * (frames.length - 1);
+    frames.forEach((frame, index) => {
+      const delta = index - current;
+      const t = clamp((Math.abs(delta) - .24) / .52);
+      const fade = t * t * (3 - 2 * t);
+      frame.style.opacity = 1 - fade;
+      frame.style.transform = 'translateX(' + Math.sign(delta) * fade * 5 + '%)';
+    });
+    stage.style.setProperty('--progress', (1 + current) / frames.length);
+  }
 
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=n=>Math.max(0,Math.min(1,n));
   const HERO=['--brand-x','--brand-x-alt','--brand-y','--brand-r','--brand-r-alt','--loop-y'];
-  const STORY=['--shot-x','--shot-s','--step-one','--step-one-y','--step-two','--step-two-y','--dot-one','--dot-two'];
   const GARAGE=['--garage-x','--garage-opacity'];
   const cur={h:0,s:0,g:0},tgt={h:0,s:0,g:0};
   let raf=0,last=0,first=true,garage=null;
@@ -588,15 +663,11 @@ html.fx-lock,html.fx-lock body{overflow:hidden}
     hero.style.setProperty('--brand-x',f(h*58)+'px');hero.style.setProperty('--brand-x-alt',f(-h*58)+'px');
     hero.style.setProperty('--brand-y',f(-h*48)+'px');hero.style.setProperty('--brand-r',f(-10+h*170)+'deg');
     hero.style.setProperty('--brand-r-alt',f(168-h*170)+'deg');hero.style.setProperty('--loop-y',f(h*65)+'px');
-    const a=clamp(p/.28),b=clamp((p-.42)/.2),c=clamp((p-.75)/.25);
-    story.style.setProperty('--shot-x',f(28*(1-a)-5*c)+'vw');story.style.setProperty('--shot-s',(.94+.06*a+.03*c).toFixed(4));
-    story.style.setProperty('--step-one',f(1-b));story.style.setProperty('--step-one-y',f(-40*b)+'px');
-    story.style.setProperty('--step-two',f(b));story.style.setProperty('--step-two-y',f(60*(1-b))+'px');
-    story.style.setProperty('--dot-one',f(clamp(p/.52)));story.style.setProperty('--dot-two',f(clamp((p-.52)/.48)));
+    showGallery(p);
     if(garage){garage.style.setProperty('--garage-x',f((1-g)*-120)+'px');garage.style.setProperty('--garage-opacity',f(.55+g*.45))}
   }
   function clear(){
-    HERO.forEach(k=>hero.style.removeProperty(k));STORY.forEach(k=>story.style.removeProperty(k));
+    HERO.forEach(k=>hero.style.removeProperty(k));
     if(garage)GARAGE.forEach(k=>garage.style.removeProperty(k));
   }
   function frame(now){
@@ -610,12 +681,13 @@ html.fx-lock,html.fx-lock body{overflow:hidden}
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(frame)}
   addEventListener('scroll',schedule,{passive:true});
-  addEventListener('resize',schedule,{passive:true});
-  if(reduce.addEventListener)reduce.addEventListener('change',()=>{first=true;schedule()});
+  addEventListener('resize',layoutGallery,{passive:true});
+  if(reduce.addEventListener)reduce.addEventListener('change',layoutGallery);
   // 가상 카트(#supportGarage)는 app.js가 첫 데이터를 받은 뒤에 만든다. 생기면 한 번 맞춰 준다.
   const goal=document.querySelector('.hero .goal');
   if(goal&&'MutationObserver' in window)new MutationObserver((_,mo)=>{if(document.getElementById('supportGarage')){mo.disconnect();schedule()}}).observe(goal,{childList:true});
-  last=performance.now();measure();schedule();
+  document.fonts.ready.then(layoutGallery);
+  layoutGallery();
 })();
 </script>
 </body>
