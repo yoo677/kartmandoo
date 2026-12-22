@@ -18,6 +18,7 @@ export function clearFrame(f) {
   return f;
 }
 
+const LITTLE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 const painters = new WeakMap();
 /** The painter for a frame (one per frame, reused). */
 export function painterFor(frame) {
@@ -57,6 +58,10 @@ export function createFx(mod, o = {}) {
   return {
     meta,
     options: opts,
+    /** Do some of the effect's setup ahead of time, if it has any that is slow (see impact-frame). */
+    warm(ms) {
+      if (impl.warm) impl.warm(ms);
+    },
     get t() {
       return t;
     },
@@ -99,8 +104,11 @@ export function createFx(mod, o = {}) {
  */
 export function composite(f, out, bg = null, lightK = 1) {
   const n = f.w * f.h, C = f.color, L = f.light, flat = typeof bg === "number";
+  // most pixels are empty or plain opaque color: write those whole (frame colors are already in RGBA byte order)
+  const whole = LITTLE && out.byteOffset % 4 === 0 ? new Uint32Array(out.buffer, out.byteOffset, n) : null;
   for (let i = 0; i < n; i++) {
     const c = C[i], l = L[i] & 0xffffff;
+    if (whole && !l && ((c >>> 24) === 255 || (!c && bg === null))) { whole[i] = c; continue; }
     let r, g, b, a;
     const ca = c >>> 24;
     if (ca === 255) {

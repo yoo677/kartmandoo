@@ -192,6 +192,16 @@ export class Painter {
   /** Ring from radius r - w to r. c and a may be functions of (v: 0 inner to 1 outer, angle). */
   ring(cx, cy, r, w, c, a = 1) {
     const r0 = Math.max(0, r - w);
+    if (typeof c !== "function" && typeof a !== "function") {
+      // one flat color: no angles needed, and most of the box is outside the band. Distances survive place().
+      const X = this.toX(cx, cy), Y = this.toY(cx, cy), [x0, y0, x1, y1] = this.clip(X - r, Y - r, X + r, Y + r);
+      for (let sy = y0; sy <= y1; sy++)
+        for (let sx = x0; sx <= x1; sx++) {
+          const dx = sx + 0.5 - X, dy = sy + 0.5 - Y, d2 = dx * dx + dy * dy;
+          if (d2 <= r * r && d2 >= r0 * r0) this.put(sx, sy, c, a);
+        }
+      return;
+    }
     this.shade(cx - r, cy - r, cx + r, cy + r, (x, y, o) => {
       const dx = x - cx, dy = y - cy, d2 = dx * dx + dy * dy;
       if (d2 > r * r || d2 < r0 * r0) return;
@@ -251,18 +261,34 @@ export class Painter {
   tri(x0, y0, x1, y1, x2, y2, c, a = 1) { this.poly([[x0, y0], [x1, y1], [x2, y2]], c, a); }
 
   // ---- light
+  /** Whole-pixel bounds of a screen box, cut to the frame, so glows never walk pixels nobody sees. */
+  clip(x0, y0, x1, y1) {
+    return [Math.max(Math.floor(x0), this.ox), Math.max(Math.floor(y0), this.oy),
+      Math.min(Math.ceil(x1), this.ox + this.w - 1), Math.min(Math.ceil(y1), this.oy + this.h - 1)];
+  }
   /** Radial glow into the light buffer: k at the center, falling to 0 at radius r. */
   glow(x, y, r, c, k = 0.5) {
     if (r < 1 || k <= 0.004) return;
-    const cx = this.toX(x, y), cy = this.toY(x, y);
-    const x0 = Math.floor(cx - r), x1 = Math.ceil(cx + r), y0 = Math.floor(cy - r), y1 = Math.ceil(cy + r);
+    // add(), written out: glows are most of the work in a busy scene. Light under 0.004 adds nothing, so stop there.
+    const m = this.fade * this.lightK, cut = 1 - Math.sqrt(0.004 / (k * m));
+    if (!(cut > 0)) return;
+    const cx = this.toX(x, y), cy = this.toY(x, y), L = this.L, w = this.w, reach = Math.min(r, r * cut + 0.01), max = (reach / r) * (reach / r);
+    const cr = c & 255, cg = (c >>> 8) & 255, cb = (c >>> 16) & 255;
+    const [, y0, , y1] = this.clip(cx, cy - reach, cx, cy + reach);
     for (let sy = y0; sy <= y1; sy++) {
-      const dy = (sy + 0.5 - cy) / r;
-      for (let sx = x0; sx <= x1; sx++) {
+      const dy = (sy + 0.5 - cy) / r, left = max - dy * dy;
+      if (left <= 0) continue;
+      const half = Math.sqrt(left) * r;
+      const x0 = Math.max(Math.floor(cx - half), this.ox), x1 = Math.min(Math.ceil(cx + half), this.ox + w - 1);
+      let i = (sy - this.oy) * w + x0 - this.ox;
+      for (let sx = x0; sx <= x1; sx++, i++) {
         const dx = (sx + 0.5 - cx) / r, d = dx * dx + dy * dy;
         if (d >= 1) continue;
-        const f = 1 - Math.sqrt(d);
-        this.add(sx, sy, c, f * f * k);
+        const f = 1 - Math.sqrt(d), q = f * f * k * m;
+        if (q <= 0.004) continue;
+        const o = L[i];
+        const nr = Math.min(255, (o & 255) + cr * q) | 0, ng = Math.min(255, ((o >>> 8) & 255) + cg * q) | 0, nb = Math.min(255, ((o >>> 16) & 255) + cb * q) | 0;
+        L[i] = (255 << 24) | (nb << 16) | (ng << 8) | nr;
       }
     }
   }
@@ -271,8 +297,7 @@ export class Painter {
     if (r < 1 || k <= 0.004) return;
     const ax = this.toX(x0, y0), ay = this.toY(x0, y0), bx = this.toX(x1, y1), by = this.toY(x1, y1);
     const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1e-9;
-    const X0 = Math.floor(Math.min(ax, bx) - r), X1 = Math.ceil(Math.max(ax, bx) + r);
-    const Y0 = Math.floor(Math.min(ay, by) - r), Y1 = Math.ceil(Math.max(ay, by) + r);
+    const [X0, Y0, X1, Y1] = this.clip(Math.min(ax, bx) - r, Math.min(ay, by) - r, Math.max(ax, bx) + r, Math.max(ay, by) + r);
     for (let sy = Y0; sy <= Y1; sy++)
       for (let sx = X0; sx <= X1; sx++) {
         const px = sx + 0.5, py = sy + 0.5, u = clamp(((px - ax) * dx + (py - ay) * dy) / L2);
@@ -286,9 +311,13 @@ export class Painter {
   glowRing(x, y, R, r, c, k = 0.5) {
     if (r < 1 || k <= 0.004) return;
     const cx = this.toX(x, y), cy = this.toY(x, y), E = R + r;
-    for (let sy = Math.floor(cy - E); sy <= Math.ceil(cy + E); sy++)
-      for (let sx = Math.floor(cx - E); sx <= Math.ceil(cx + E); sx++) {
-        const d = Math.abs(Math.hypot(sx + 0.5 - cx, sy + 0.5 - cy) - R) / r;
+    const [X0, Y0, X1, Y1] = this.clip(cx - E, cy - E, cx + E, cy + E);
+    const in2 = R > r ? (R - r) * (R - r) : -1, out2 = E * E;
+    for (let sy = Y0; sy <= Y1; sy++)
+      for (let sx = X0; sx <= X1; sx++) {
+        const dx = sx + 0.5 - cx, dy = sy + 0.5 - cy, d2 = dx * dx + dy * dy;
+        if (d2 >= out2 || d2 <= in2) continue; // most of the box is outside the band: skip it before the square root
+        const d = Math.abs(Math.sqrt(d2) - R) / r;
         if (d >= 1) continue;
         const f = 1 - d;
         this.add(sx, sy, c, f * f * k);

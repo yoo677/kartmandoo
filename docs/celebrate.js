@@ -44,35 +44,67 @@ function resize() {
   frame = createFrame(W, H); img = new ImageData(W, H);
 }
 resize();
-addEventListener("resize", resize);
+// 휴대폰은 주소창이 접히고 펴질 때마다 resize가 온다. 재생 중에 높이만 조금 바뀐 것이면 끝난 뒤에 맞춘다.
+let lastW = innerWidth, lastH = innerHeight, resizeLater = false;
+addEventListener("resize", () => {
+  if (raf && innerWidth === lastW && Math.abs(innerHeight - lastH) < 160) { resizeLater = true; return; }
+  lastW = innerWidth; lastH = innerHeight;
+  resize();
+});
 
 /* ---------- 이펙트 재생 ---------- */
-const live = []; // { fx, start }
-let clock = 0, last = 0, raf = 0;
-function spawn(mod, opts, delay = 0) { live.push({ mod, opts, start: clock + delay, fx: null }); run(); }
-function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+// 화면 갱신이 느린 기기에서도 실제 시간에 맞춰 흐른다. 섬광과 배너처럼 이펙트와 박자를 맞춰야 하는 것은
+// setTimeout이 아니라 cue로 같은 시계에 건다. 따로 재면 느린 기기에서 서로 어긋난다.
+const live = []; // { mod, opts, start, fx, on, prep }
+let cues = []; // { at, fn }
+let clock = 0, last = 0, raf = 0, cost = 0, skipped = false;
+// prep: 준비가 오래 걸리는 이펙트. 시작 전 프레임마다 조금씩 미리 계산해 둔다.
+function spawn(mod, opts, delay = 0, prep = false) { live.push({ mod, opts, start: clock + delay, fx: null, on: false, prep }); run(); }
+function cue(fn, delay) { cues.push({ at: clock + delay, fn }); run(); }
+function run() {
+  if (raf) return;
+  last = performance.now(); cost = 0; skipped = false;
+  document.documentElement.classList.add("fx-busy");
+  raf = requestAnimationFrame(tick);
+}
+function stop() {
+  live.length = 0; cues = []; raf = 0;
+  ctx.clearRect(0, 0, W, H);
+  document.documentElement.classList.remove("fx-busy");
+  if (resizeLater) { resizeLater = false; lastW = innerWidth; lastH = innerHeight; resize(); }
+}
+// 이펙트 하나에서 오류가 나도 나머지와 다음 후원은 계속 나오게, 그 이펙트만 뺀다.
+function guard(e, fn) {
+  try { fn(); } catch (err) { console.error(err); e.dead = true; }
+}
 function tick(now) {
-  if (reduced.matches) {
-    live.length = 0;
-    ctx.clearRect(0, 0, W, H);
-    raf = 0;
-    return;
-  }
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+  if (reduced.matches) return stop();
+  raf = requestAnimationFrame(tick);
+  // 한 프레임 그리는 데 오래 걸리는 기기에서는 두 번에 한 번만 그린다. 들쭉날쭉한 것보다 고른 30fps가 덜 끊겨 보인다.
+  if (cost > 9 && !skipped) { skipped = true; return; }
+  skipped = false;
+  const t0 = performance.now();
+  const dt = Math.max(0, Math.min(0.25, (now - last) / 1000)); last = now; clock += dt;
+  const due = cues.filter((c) => clock >= c.at);
+  if (due.length) { cues = cues.filter((c) => clock < c.at); for (const c of due) c.fn(); }
   clearFrame(frame);
-  for (let i = live.length - 1; i >= 0; i--) {
-    const e = live[i];
-    if (clock < e.start) continue;
+  for (const e of live) guard(e, () => {
+    if (clock < e.start) {
+      if (e.prep) { if (!e.fx) e.fx = createFx(e.mod, e.opts); e.fx.warm(2); }
+      return;
+    }
     if (!e.fx) e.fx = createFx(e.mod, e.opts);
-    else e.fx.update(dt);
-    if (e.fx.done()) { live.splice(i, 1); continue; }
-  }
-  for (const e of live) if (e.fx) e.fx.draw(frame, "back");
-  for (const e of live) if (e.fx) e.fx.draw(frame, "front");
+    if (e.on) e.fx.update(dt);
+    e.on = true;
+    if (e.fx.done()) e.dead = true;
+  });
+  for (const layer of ["back", "front"])
+    for (const e of live) if (e.on && !e.dead) guard(e, () => e.fx.draw(frame, layer));
+  for (let i = live.length - 1; i >= 0; i--) if (live[i].dead) live.splice(i, 1);
   composite(frame, img.data, null);
   ctx.putImageData(img, 0, 0);
-  if (live.length) raf = requestAnimationFrame(tick);
-  else { raf = 0; ctx.clearRect(0, 0, W, H); }
+  cost += (performance.now() - t0 - cost) * 0.15;
+  if (!live.length && !cues.length) { cancelAnimationFrame(raf); stop(); }
 }
 
 /* ---------- 연출 도우미 ---------- */
@@ -97,9 +129,12 @@ let locked = false;
 function lock(sec) {
   locked = true;
   root.classList.add("locked");
-  document.documentElement.classList.add("fx-lock");
+  // PC에서는 스크롤바가 사라지면서 페이지가 옆으로 밀린다. 그 폭만큼 채워 둔다.
+  const html = document.documentElement, bar = innerWidth - html.clientWidth;
+  if (bar > 0) html.style.paddingRight = bar + "px";
+  html.classList.add("fx-lock");
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
-  setTimeout(() => { locked = false; root.classList.remove("locked"); document.documentElement.classList.remove("fx-lock"); }, sec * 1000);
+  setTimeout(() => { locked = false; root.classList.remove("locked"); html.classList.remove("fx-lock"); html.style.paddingRight = ""; }, sec * 1000);
 }
 // 키보드 조작도 막는다(잠긴 동안만)
 addEventListener("keydown", (e) => { if (locked) { e.preventDefault(); e.stopPropagation(); } }, true);
@@ -158,13 +193,12 @@ function mega(r, seed, ev) {
   dimFor(0.96, LOCK - 0.3);
   const span = Math.max(60, Math.min(132, W / 2 - 24));
   spawn(sonic, { x: W / 2, y: H * 0.55, span, seed });
-  setTimeout(() => {
-    if (reduced.matches) return;
+  if (W / H > 1.3) spawn(impact, { x: W / 2, y: H * 0.55 - 12, seed }, HIT, true);
+  cue(() => {
     doFlash();
     shake("shake-big");
-    if (W / H > 1.3) spawn(impact, { x: W / 2, y: H * 0.55 - 12, seed });
     showBanner(ev.kicker, ev.who, won(ev.amount), LOCK - HIT - 0.2, true);
-  }, HIT * 1000);
+  }, HIT);
   for (let i = 0; i < 4; i++) spawn(rocket, { x: W * (0.12 + 0.76 * (i / 3)), y: floor(), seed: seed + 10 + i }, HIT + 0.3 + i * 0.25);
   for (let i = 0; i < 5; i++) spawn(burst, { x: W * (0.15 + 0.7 * r()), y: H * (0.2 + 0.25 * r()), seed: seed + 20 + i }, HIT + 1.1 + i * 0.4);
   spawn(confetti, { x: W * 0.28, y: floor(), seed: seed + 30 }, HIT + 0.5);
@@ -173,10 +207,24 @@ function mega(r, seed, ev) {
   return LOCK + 0.4;
 }
 
-// 움직임 줄이기 설정을 켠 사람에게는 번쩍이는 이펙트 없이 글자만 보여 준다.
-function calm(ev) {
-  if (ev.amount >= TIERS.t3) showBanner(ev.kicker, ev.who, won(ev.amount), ev.amount >= TIERS.mega ? 3.5 : 2.5, ev.amount >= TIERS.t4);
-  return ev.amount >= TIERS.t3 ? 2.6 : 0.3;
+// 움직임 줄이기 설정을 켠 사람에게는 움직임, 번쩍임, 잠금 없이 불꽃이 터진 순간의 정지 그림과 글자를 보여 준다.
+let stillTimer = 0;
+function still(r, seed, n, sec) {
+  clearTimeout(stillTimer);
+  clearFrame(frame);
+  const show = (mod, opts, t) => { const fx = createFx(mod, opts); fx.update(t); fx.draw(frame); };
+  for (let i = 0; i < n; i++) show(burst, { x: W * ((i + 0.3 + 0.4 * r()) / n), y: H * (i % 2 ? 0.62 : 0.2), seed: seed + i }, 0.8);
+  show(confetti, { x: W / 2, y: floor(), seed: seed + 9 }, 0.7);
+  composite(frame, img.data, null);
+  ctx.putImageData(img, 0, 0);
+  stillTimer = setTimeout(() => ctx.clearRect(0, 0, W, H), sec * 1000);
+}
+function calm(r, seed, ev) {
+  const mega = ev.amount >= TIERS.mega, big = ev.amount >= TIERS.t4, sec = mega ? 4.5 : 2.8;
+  dimFor(big ? 0.84 : 0.72, sec);
+  showBanner(ev.kicker, ev.who, won(ev.amount), sec, big);
+  still(r, seed, mega ? 4 : big ? 3 : 2, sec);
+  return sec + 0.3;
 }
 
 function play(ev) {
@@ -188,7 +236,7 @@ function play(ev) {
     boostMessage(ev);
     if (reduced.matches) return 2;
   }
-  if (reduced.matches) return calm(ev);
+  if (reduced.matches) return calm(r, seed, ev);
   if (ev.amount >= TIERS.mega) return mega(r, seed, ev);
   if (ev.amount >= TIERS.t4) return huge(r, seed, ev);
   if (ev.amount >= TIERS.t3) return large(r, seed, ev);
@@ -203,7 +251,8 @@ function next() {
   if (busy || !queue.length) return;
   if (document.hidden) return; // 탭이 보이면 이어서 튼다
   busy = true;
-  const wait = play(queue.shift());
+  let wait = 0.5;
+  try { wait = play(queue.shift()); } catch (err) { console.error(err); } // 오류가 나도 다음 후원은 튼다
   setTimeout(() => { busy = false; next(); }, wait * 1000);
 }
 document.addEventListener("visibilitychange", next);

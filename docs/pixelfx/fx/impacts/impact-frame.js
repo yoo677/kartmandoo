@@ -31,38 +31,54 @@ export function create(o) {
   const [W, H] = meta.size, [OX, OY] = meta.origin, x0 = -OX, y0 = -OY;
   const sets = [burst(R, o.lines), burst(R, o.lines)], jit = [[Math.round(R.range(-2, 2)), Math.round(R.range(-1, 1))], [Math.round(R.range(-2, 2)), Math.round(R.range(-1, 1))]];
   const ph = [R.range(0, TAU), R.range(0, TAU), R.range(0, TAU), R.range(0, TAU)];
-  // every frame is fixed, so work each one out once: which pixels are ink (1) or paper (2), 0 for nothing
-  const masks = [];
-  for (let f = 0; f < 8; f++) {
-    const m = new Uint8Array(W * H), set = sets[f % 2], n = set.length, [jx, jy] = f < 4 ? jit[f % 2] : [0, 0];
+  // every frame is fixed, so work each one out once: which pixels are ink (1) or paper (2), 0 for nothing.
+  // That is 460k pixels, long enough to freeze the screen, so it is done a few rows at a time: call warm(ms)
+  // on the frames before the hit. Whatever is left when a frame is drawn is finished there.
+  const masks = Array.from({ length: 8 }, () => new Uint8Array(W * H));
+  let row = 0; // rows done, over all 8 masks
+  function buildRow(f, j) {
+    const m = masks[f], set = sets[f % 2], n = set.length, [jx, jy] = f < 4 ? jit[f % 2] : [0, 0];
     const reach = f < 4 ? 0 : Math.pow((f - 3) / 4.5, 1.5), thin = f < 4 ? 1 : 1 - (f - 3) / 5.5;
-    for (let j = 0; j < H; j++)
-      for (let i = 0; i < W; i++) {
-        const X = x0 + i + 0.5 - jx, Y = y0 + j + 0.5 - jy, rho = Math.hypot(X, Y * 1.35), ang = Math.atan2(Y * 1.35, X);
-        const slot = Math.floor((((ang % TAU) + TAU) % TAU) / (TAU / n));
-        let line = false;
-        for (let k = -1; k <= 1 && !line; k++) {
-          const l = set[(slot + k + n) % n];
-          let d = (((ang - l.a) % TAU) + TAU) % TAU;
-          if (d > Math.PI) d = TAU - d;
-          const inner = l.inner + reach * 150, hw = l.w * clamp((rho - inner) / 40) * thin;
-          line = rho > inner && d * rho < Math.max(0.5, hw);
-        }
-        if (f < 4) {
-          const r2 = Math.hypot(X, Y * 1.1), core = spikes(Math.atan2(Y * 1.1, X), ph[f]) * (f === 0 ? 0.85 : 1 + f * 0.08);
-          m[j * W + i] = r2 < core ? (r2 < 4 + f ? 2 : 1) : line ? 1 : 2;
-        } else m[j * W + i] = line ? 2 : 0;
+    const Y = y0 + j + 0.5 - jy, Y2 = Y * 1.35, Y3 = Y * 1.1;
+    for (let i = 0; i < W; i++) {
+      const X = x0 + i + 0.5 - jx, rho = Math.sqrt(X * X + Y2 * Y2), ang = Math.atan2(Y2, X);
+      const slot = Math.floor((((ang % TAU) + TAU) % TAU) / (TAU / n));
+      let line = false;
+      for (let k = -1; k <= 1 && !line; k++) {
+        const l = set[(slot + k + n) % n], inner = l.inner + reach * 150;
+        if (rho <= inner) continue;
+        let d = (((ang - l.a) % TAU) + TAU) % TAU;
+        if (d > Math.PI) d = TAU - d;
+        line = d * rho < Math.max(0.5, l.w * clamp((rho - inner) / 40) * thin);
       }
-    masks.push(m);
+      if (f < 4) {
+        const r2 = Math.sqrt(X * X + Y3 * Y3);
+        // the core is never wider than 22 * 1.24, so only pixels near the middle need its jagged edge
+        const core = r2 < 28 ? spikes(Math.atan2(Y3, X), ph[f]) * (f === 0 ? 0.85 : 1 + f * 0.08) : 0;
+        m[j * W + i] = r2 < core ? (r2 < 4 + f ? 2 : 1) : line ? 1 : 2;
+      } else m[j * W + i] = line ? 2 : 0;
+    }
+  }
+  function build(until, deadline = Infinity) {
+    while (row < until) {
+      buildRow(Math.floor(row / H), row % H);
+      row++;
+      if (performance.now() >= deadline) return;
+    }
   }
   let t = 0;
   return {
+    /** Work ahead for about ms milliseconds. */
+    warm(ms) {
+      build(8 * H, performance.now() + ms);
+    },
     update(dt) {
       t += dt;
     },
     draw(p) {
       const f = Math.floor(t / FRAME + 1e-6);
       if (f >= 8) return;
+      build((f + 1) * H);
       // two frames of ink on paper, two inverted, then paper lines pulling out over the scene
       const m = masks[f], inv = f === 2 || f === 3, ink = inv ? PAPER : INK, paper = inv ? INK : PAPER;
       p.shade(x0, y0, x0 + W, y0 + H, (x, y) => {

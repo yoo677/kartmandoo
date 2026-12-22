@@ -10,7 +10,19 @@
   // 미리보기 모드에서는 계좌번호가 비어 있어도 흐름을 볼 수 있게 예시 번호를 쓴다.
   const account = cfg.accountNumber || (DEMO ? "1000-0000-0000 (예시)" : "");
   // 축하 이펙트(celebrate.js, 모듈이라 이 파일보다 늦게 뜬다). 아직 안 떴으면 줄 세워 두면 뜰 때 튼다.
-  const celebrate = (ev) => (window.KartFx ? window.KartFx.celebrate(ev) : (window.__kartFxQueue = window.__kartFxQueue || []).push(ev));
+  // 구형 브라우저나 네트워크 문제로 끝내 못 뜨면, 간단한 꽃가루와 문구로라도 알린다.
+  function celebrate(ev) {
+    if (window.KartFx) return window.KartFx.celebrate(ev);
+    const q = (window.__kartFxQueue = window.__kartFxQueue || []);
+    q.push(ev);
+    setTimeout(() => {
+      const i = window.KartFx ? -1 : q.indexOf(ev);
+      if (i < 0) return;
+      q.splice(i, 1);
+      confetti();
+      if (ev.mine) toast(`${ev.name}님, ${won(ev.amount)} 고마워요!`);
+    }, 4000);
+  }
 
   /* ---------- 서버 호출 ---------- */
   async function realApi(body) {

@@ -9,3 +9,7 @@ https://github.com/rehan-remade/hollow-crown, Copyright (c) 2026 rehan-remade, M
 
 **Patch Pixel.** The font in `gallery/fonts` is Patch's own and is not covered by this repository's MIT license. See
 `gallery/fonts/NOTICE.md`.
+
+Changed here from upstream: `core/particles.js` (no `??=`, for older Safari), `core/painter.js` and `core/fx.js`
+(glows, rings and compositing skip pixels that cannot change; output is identical), and
+`fx/impacts/impact-frame.js` (frames can be worked out ahead of time with `warm()`; output is identical).

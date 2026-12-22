@@ -62,8 +62,8 @@ export class Particles {
   /** p: { x, y, vx, vy, life, g?, drag?, ground?, bounce? } plus anything you want to draw with. */
   add(p) {
     p.age = 0;
-    p.g ??= 0;
-    p.drag ??= 0;
+    if (p.g == null) p.g = 0; // ??= is a syntax error on Safari before 14
+    if (p.drag == null) p.drag = 0;
     this.list.push(p);
     return p;
   }
