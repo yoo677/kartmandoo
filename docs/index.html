@@ -62,6 +62,7 @@ a{color:inherit}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 22px 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv .w,.js .fade{opacity:1;filter:none;transform:none}.js .mark::before{--t:1}}
 </style>
+<link rel="stylesheet" href="field.css">
 </head>
 <body>
 
@@ -167,6 +168,54 @@ a{color:inherit}
     </div>
   </div>
 </header>
+<section class="field-log col" id="field" aria-labelledby="field-title">
+  <p class="eyebrow">제작 소식 · 12월 23일</p>
+  <h2 class="h2" id="field-title">작업실 밖으로, 야간 주행</h2>
+  <div class="films">
+    <figure><video aria-label="가로등 아래 출발" playsinline controls preload="none" poster="field/poster-1.jpg" src="field/run-1.mp4"></video><figcaption><span>가로등 아래 출발</span><time>0:14</time></figcaption></figure>
+    <figure><video aria-label="교정에서 바라본 카트" playsinline controls preload="none" poster="field/poster-2.jpg" src="field/run-2.mp4"></video><figcaption><span>교정에서 바라본 카트</span><time>0:14</time></figcaption></figure>
+    <figure><video aria-label="카트를 따라 달리며" playsinline controls preload="none" poster="field/poster-3.jpg" src="field/run-3.mp4"></video><figcaption><span>카트를 따라 달리며</span><time>0:13</time></figcaption></figure>
+  </div>
+  <div class="field-head"><h3 class="h3">주행을 준비한 순간들</h3><span>사진을 누르면 크게 볼 수 있어요</span></div>
+  <div class="stills">
+    <button type="button" aria-haspopup="dialog"><img loading="lazy" src="field/photo-0.jpg" alt="전원 연결 전, 멀티미터로 측정하는 모습"></button>
+    <button type="button" aria-haspopup="dialog"><img loading="lazy" src="field/photo-1.jpg" alt="작업대에 모여 카트 뒷부분을 점검하는 팀원들"></button>
+    <button type="button" aria-haspopup="dialog"><img loading="lazy" src="field/photo-4.jpg" alt="운전석에 앉아 자세를 잡는 모습"></button>
+    <button type="button" aria-haspopup="dialog"><img loading="lazy" src="field/photo-2.jpg" alt="뒷바퀴와 구동부를 살펴보는 팀원"></button>
+    <button type="button" aria-haspopup="dialog"><img loading="lazy" src="field/photo-5.jpg" alt="핸들을 잡고 출발을 준비하는 모습"></button>
+    <button type="button" aria-haspopup="dialog"><img loading="lazy" src="field/photo-3.jpg" alt="야외 주행을 앞두고 카트를 둘러본 팀원들"></button>
+  </div>
+  <dialog id="viewer" aria-label="제작 사진 크게 보기">
+    <form method="dialog"><button aria-label="닫기" autofocus>닫기 ×</button></form>
+    <img alt=""><div><button type="button" aria-label="이전 사진">←</button><span aria-live="polite"></span><button type="button" aria-label="다음 사진">→</button></div>
+  </dialog>
+</section>
+<script>
+(() => {
+  const videos = document.querySelectorAll('.films video');
+  const pause = except => videos.forEach(v => { if (v !== except) v.pause(); });
+  videos.forEach(video => video.addEventListener('play', () => pause(video)));
+  const viewer = document.querySelector('#viewer');
+  const images = [...document.querySelectorAll('.stills img')];
+  let current = 0;
+  function select(i) {
+    current = (i + images.length) % images.length;
+    const {src, alt} = images[current];
+    Object.assign(viewer.querySelector('img'), {src, alt});
+    viewer.querySelector('span').textContent = (current + 1) + ' / ' + images.length + ' · ' + alt;
+  }
+  images.forEach((img,i) => img.parentElement.addEventListener('click', () => {
+    pause(); select(i); viewer.showModal();
+  }));
+  const [prev,next] = viewer.querySelectorAll(':scope > div > button');
+  prev.onclick = () => select(current - 1);
+  next.onclick = () => select(current + 1);
+  viewer.onkeydown = e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+  };
+})();
+</script>
 <section class="build" aria-label="카트만두 제작 일지">
   <div class="build-stage col">
     <div class="build-head"><b>카트만두 제작 일지</b><a href="#board">순위로 건너뛰기 ↓</a></div>
