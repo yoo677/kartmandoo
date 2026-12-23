@@ -21,9 +21,9 @@ window.KARTMANDOO_CONFIG = {
   ],
   maxMinutes: 10,
   rankRewards: [
-    { rank: "1등", reward: "준모 1달 이용권 + 본인 이름 카트에 각인 + LTE-SM 천년제 부스 체험 우선권 제공" },
-    { rank: "2등", reward: "준모 15일 이용권 + 본인 이름 카트에 각인" },
-    { rank: "3등", reward: "준모 7일 이용권 + 카트에 본인 이름 각인" },
+    { rank: "1등", reward: "현주니 1달 이용권 + 본인 이름 카트에 각인 + LTE-SM 천년제 부스 체험 우선권 제공" },
+    { rank: "2등", reward: "현주니 15일 이용권 + 본인 이름 카트에 각인" },
+    { rank: "3등", reward: "현주니 7일 이용권 + 카트에 본인 이름 각인" },
     { rank: "4~10등", reward: "" },
   ],
 
