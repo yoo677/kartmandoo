@@ -8,7 +8,7 @@ window.KARTMANDOO_CONFIG = {
   bank: "토스뱅크",
   accountNumber: "1908-4180-0631", // 예: "1000-0000-0000". 비워 두면 '계좌번호 곧 공개'로 표시되고 신청을 받지 않는다.
   accountHolder: "토스유현준", // 송금 화면에 실제로 뜨는 받는 사람 이름과 같게 적는다.
-  contact: "26075@sshs.hs.kr (유현준)",
+  contact: "26058@sshs.hs.kr (성시준)",
 
   minAmount: 100,
   maxAmount: 1000000,
@@ -21,8 +21,10 @@ window.KARTMANDOO_CONFIG = {
   ],
   maxMinutes: 10,
   rankRewards: [
-    { rank: "1등", reward: "" }, { rank: "2등", reward: "" },
-    { rank: "3등", reward: "" }, { rank: "4~10등", reward: "" },
+    { rank: "1등", reward: "준모 1달 이용권 + 본인 이름 카트에 각인 + LTE-SM 천년제 부스 체험 우선권 제공" },
+    { rank: "2등", reward: "준모 15일 이용권 + 본인 이름 카트에 각인" },
+    { rank: "3등", reward: "준모 7일 이용권 + 카트에 본인 이름 각인" },
+    { rank: "4~10등", reward: "" },
   ],
 
   members: ["유현준", "서예준", "성시준", "김지호", "서용환", "성준모"],
